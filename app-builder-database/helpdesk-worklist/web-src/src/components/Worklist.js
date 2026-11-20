@@ -1,54 +1,29 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Form, Item, Picker, ProgressCircle, TextArea, TextField } from '@adobe/react-spectrum'
-import { createApi, missingActions, WORKLIST_LIMIT } from '../api'
+import { createApi, missingActions } from '../api'
 import { ActionError } from '../utils'
 
 const PRIORITIES = { 1: 'Urgent', 2: 'Normal', 3: 'Low' }
 const INVALID_DOCUMENT = { priority: 99 }
-const INDEX_EXAMPLE = `createIndex(
-  { priority: 1, createdAt: 1 },
-  {
-    name: 'open_priority_createdAt',
-    partialFilterExpression: { status: 'open' }
-  }
-)`
-const QUERY_EXAMPLE = `find(
-  { status: 'open' },
-  { hint: 'open_priority_createdAt' }
-)
-  .sort({ priority: 1, createdAt: 1 })
-  .project({
-    _id: 1, title: 1, status: 1,
-    priority: 1, createdAt: 1, assigneeId: 1
-  })
-  .limit(50)`
-const CLAIM_EXAMPLE = `findOneAndUpdate(
-  { _id: ticketId, status: 'open', assigneeId: null },
-  { $set: {
-    status: 'claimed',
-    assigneeId: verifiedUserId,
-    claimedAt: new Date()
-  } },
-  { returnDocument: 'after' }
-)`
-const SCHEMA_EXAMPLE = JSON.stringify({
-  $jsonSchema: {
-    bsonType: 'object',
-    required: ['title', 'status', 'priority', 'createdAt'],
-    properties: {
-      title: { bsonType: 'string', pattern: '\\S' },
-      status: { enum: ['open', 'claimed', 'closed'] },
-      priority: { enum: [1, 2, 3] },
-      createdAt: { bsonType: 'date' }
-    }
-  }
-}, null, 2)
 
 function messageFor (error) {
   if (error instanceof ActionError) {
-    if (error.status === 401) return 'Your session is unavailable or expired. Sign in again through Adobe Experience Cloud.'
-    if (error.status === 403) return 'You do not have access to this workspace. Check the selected organization.'
-    return `HTTP ${error.status}: ${error.message}`
+    const message = `HTTP ${error.status}: ${error.message}`
+    if (error.status === 401) return `${message} Your session is unavailable or expired. Sign in again through Adobe Experience Cloud.`
+    if (error.status === 403) return `${message} You do not have access to this workspace. Check the selected organization.`
+    return message
   }
   return error.message || 'The request failed. Check your connection and try again.'
 }
@@ -105,37 +80,6 @@ export function TicketTable ({ items, disabled, claimingId, onClaim }) {
         </tbody>
       </table>
     </div>
-  )
-}
-
-function DatabaseNotes () {
-  return (
-    <section className='database-notes' aria-labelledby='database-heading'>
-      <div className='section-heading'>
-        <div><p className='eyebrow'>Under the hood</p><h2 id='database-heading'>The ABDB operations behind the worklist</h2></div>
-        <span className='subtle'>Backend operations</span>
-      </div>
-      <div className='notes-grid'>
-        <details className='card'>
-          <summary>01 / Schema validation</summary>
-          <p>ABDB requires a nonblank title, an allowed status and priority, and a creation timestamp. Creation supplies status and time on the server.</p>
-          <pre>{SCHEMA_EXAMPLE}</pre>
-        </details>
-        <details className='card'>
-          <summary>02 / Partial index + explicit hint</summary>
-          <p>Only open tickets enter this index. The query includes the same predicate and explicitly selects the named index.</p>
-          <pre>{INDEX_EXAMPLE}</pre>
-          <pre>{QUERY_EXAMPLE}</pre>
-          <p>Priority first, then oldest first. Description and other non-worklist fields stay out of the response.</p>
-        </details>
-        <details className='card'>
-          <summary>03 / Conditional claim + deploy hook</summary>
-          <p>One atomic operation claims only an open, unassigned ticket. The backend verifies the user; the browser sends only the ticket ID.</p>
-          <pre>{CLAIM_EXAMPLE}</pre>
-          <p>The post-app-deploy hook initializes the collection validator and partial index. It does not insert or reset tickets.</p>
-        </details>
-      </div>
-    </section>
   )
 }
 
@@ -243,9 +187,7 @@ export default function Worklist ({ ims }) {
       await loadTickets()
     } catch (error) {
       if (controller.signal.aborted) return
-      setValidation(error instanceof ActionError && error.status === 422
-        ? { kind: 'rejected', message: messageFor(error) }
-        : { kind: 'failed', message: messageFor(error) })
+      setValidation({ kind: 'failed', message: messageFor(error) })
     } finally {
       if (!controller.signal.aborted) setOperation(null)
     }
@@ -279,7 +221,7 @@ export default function Worklist ({ ims }) {
               <div><p className='eyebrow'>Your next task</p><h2 id='queue-heading'>Open tickets {loaded && <span className='count'>{items.length}</span>}</h2></div>
               <Button variant='secondary' isDisabled={!canList || loading || busy} onPress={loadTickets}>Refresh</Button>
             </div>
-            <p className='queue-description'>Urgent first. Oldest first within each priority. Showing up to {WORKLIST_LIMIT} open tickets, not the entire collection.</p>
+            <p className='queue-description'>Urgent first. Oldest first within each priority. Showing all open tickets.</p>
             <div className='query-label'><code>{"status: 'open'"}</code><span>priority ascending / oldest first</span></div>
             {listError && <Notice kind='error'>{listError} {loaded && 'Previously loaded rows may be stale; refresh before claiming.'}</Notice>}
             <div aria-busy={loading}>
@@ -301,7 +243,7 @@ export default function Worklist ({ ims }) {
             <section className='card result-card' aria-labelledby='claimed-heading'>
               <p className='eyebrow'>Conditional findOneAndUpdate</p>
               <h2 id='claimed-heading'>Ticket claimed</h2>
-              <p role='status'>Saved for the user verified by the backend. The document below is the actual response from <code>{"returnDocument: 'after'"}</code>.</p>
+              <p role='status'>Saved for the fixed demo assignee, not the signed-in user. The document below is the actual response from <code>{"returnDocument: 'after'"}</code>.</p>
               <pre>{JSON.stringify(claimed, null, 2)}</pre>
             </section>
           )}
@@ -327,13 +269,12 @@ export default function Worklist ({ ims }) {
           <section className='card validation-card' aria-labelledby='validation-heading'>
             <p className='eyebrow'>Test the guardrail</p>
             <h2 id='validation-heading'>Try an invalid create</h2>
-            <p>Same <code>create-ticket</code> endpoint. Missing title, invalid priority. The expected result is an ABDB schema rejection, surfaced as HTTP 422.</p>
+            <p>Same <code>create-ticket</code> endpoint. Missing title, invalid priority. Inspect the returned database status and message to confirm schema validation rejected the document.</p>
             <pre aria-label='Invalid create payload'>{JSON.stringify(INVALID_DOCUMENT, null, 2)}</pre>
             <Button variant='secondary' isDisabled={!canCreate || busy} onPress={tryInvalidCreate}>
               {operation?.type === 'validation' ? 'Submitting...' : 'Try invalid create'}
             </Button>
-            {validation?.kind === 'rejected' && <Notice kind='success'><strong>Rejected as expected.</strong> {validation.message}</Notice>}
-            {validation?.kind === 'failed' && <Notice kind='error'><strong>Could not verify schema rejection.</strong> {validation.message}</Notice>}
+            {validation?.kind === 'failed' && <Notice kind='error'><strong>Create request failed.</strong> {validation.message}</Notice>}
             {validation?.kind === 'accepted' && (
               <Notice kind='error'>
                 <strong>Unexpected acceptance: validation demonstration failed.</strong> The backend accepted the malformed document. Check the collection validator; the inserted document has not been deleted.
@@ -343,7 +284,6 @@ export default function Worklist ({ ims }) {
           </section>
         </aside>
       </div>
-      <DatabaseNotes />
       <footer className='app-footer'>Built to demonstrate App Builder Database. No automatic seeding, resets, or client-supplied claim identity.</footer>
     </main>
   )

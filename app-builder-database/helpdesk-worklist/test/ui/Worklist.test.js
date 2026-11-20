@@ -1,4 +1,17 @@
-/** @jest-environment jsdom */
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ *
+ * @jest-environment jsdom
+ */
+
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { act, Simulate } from 'react-dom/test-utils'
@@ -8,8 +21,7 @@ import { ActionError } from '../../web-src/src/utils'
 
 jest.mock('../../web-src/src/api', () => ({
   createApi: jest.fn(),
-  missingActions: jest.fn(),
-  WORKLIST_LIMIT: 50
+  missingActions: jest.fn()
 }))
 
 jest.mock('@adobe/react-spectrum', () => {
@@ -45,7 +57,7 @@ beforeEach(() => {
   api = {
     listOpen: jest.fn().mockResolvedValue([ticket]),
     createTicket: jest.fn().mockResolvedValue(ticket),
-    claimTicket: jest.fn().mockResolvedValue({ ...ticket, status: 'claimed', assigneeId: 'verified-user' })
+    claimTicket: jest.fn().mockResolvedValue({ ...ticket, status: 'claimed', assigneeId: 'demo-agent' })
   }
   createApi.mockReturnValue(api)
   missingActions.mockReturnValue([])
@@ -76,10 +88,10 @@ test('both create controls work without the pending list/claim actions', async (
   await submitTicket()
   expect(api.createTicket).toHaveBeenCalledWith({ title: 'New issue', priority: 2 })
   expect(container.textContent).toContain('Ticket created: ticket-1')
-  api.createTicket.mockRejectedValueOnce(new ActionError(422, 'Document failed schema validation.'))
+  api.createTicket.mockRejectedValueOnce(new ActionError(400, 'Document failed validation'))
   await act(async () => { Simulate.click(button('Try invalid create')) })
   expect(api.createTicket).toHaveBeenLastCalledWith({ priority: 99 })
-  expect(container.textContent).toContain('Rejected as expected.')
+  expect(container.textContent).toContain('HTTP 400: Document failed validation')
   expect(api.listOpen).not.toHaveBeenCalled()
 })
 
@@ -99,7 +111,7 @@ test('displays the actual claimed document and refreshes the queue', async () =>
   expect(api.listOpen).toHaveBeenCalledTimes(2)
   expect(container.querySelector('tbody tr')).toBeNull()
   expect(JSON.parse(container.querySelector('.result-card pre').textContent)).toEqual({
-    ...ticket, status: 'claimed', assigneeId: 'verified-user'
+    ...ticket, status: 'claimed', assigneeId: 'demo-agent'
   })
 })
 
@@ -113,10 +125,26 @@ test('refreshes after a claim conflict without showing a successful claim', asyn
   expect(container.querySelector('.result-card')).toBeNull()
 })
 
-test('does not present an operational failure as successful schema rejection', async () => {
-  api.createTicket.mockRejectedValue(new ActionError(500, 'Database unavailable.'))
+test.each([400, 401, 403, 422, 503])('displays the returned HTTP %i and database message when creation fails', async status => {
+  const message = 'Request failed: database error details'
+  api.createTicket.mockRejectedValue(new ActionError(status, message))
+  await render()
+  await submitTicket()
+  expect(container.textContent).toContain(`HTTP ${status}: ${message}`)
+  expect(container.textContent).not.toContain('Ticket created:')
+})
+
+test.each([
+  [new ActionError(400, 'Document failed validation'), 'HTTP 400: Document failed validation'],
+  [new ActionError(422, 'Document failed validation'), 'HTTP 422: Document failed validation'],
+  [new ActionError(503, 'Database unavailable.'), 'HTTP 503: Database unavailable.'],
+  [new Error('Network unavailable.'), 'Network unavailable.']
+])('shows an invalid-create failure without inferring schema rejection (%#)', async (error, message) => {
+  api.createTicket.mockRejectedValue(error)
   await render()
   await act(async () => { Simulate.click(button('Try invalid create')) })
-  expect(container.textContent).toContain('Could not verify schema rejection.')
+  expect(container.textContent).toContain('Create request failed.')
+  expect(container.textContent).toContain(message)
   expect(container.textContent).not.toContain('Rejected as expected.')
+  expect(container.querySelector('.validation-card .notice--success')).toBeNull()
 })

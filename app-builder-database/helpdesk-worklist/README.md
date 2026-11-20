@@ -93,20 +93,21 @@ session does not provide the IMS identity needed by the app.
    by the server.
 2. **Inspect the worklist response.** In the browser's Network panel, inspect
    `list-open`. It returns `_id`, `title`, `status`, `priority`, `createdAt`, and
-   `assigneeId`, but not `description`. The UI requests up to 50 tickets; this is
-   a bounded worklist, not the entire collection.
+   `assigneeId`, but not `description`. The UI displays all open tickets;
+   claimed and closed tickets are excluded.
 3. **Try an invalid create.** Press **Try invalid create**. The same
    `create-ticket` action receives `{ "priority": 99 }`, without a title.
-   Expected result: HTTP 422 and **Rejected as expected**. This demonstrates
-   ABDB validation, not an application-side field check.
+   The UI displays the returned HTTP status and database error message.
+   Inspect the error to confirm ABDB schema validation rejected the document;
+   authentication or operational failures do not demonstrate schema validation.
 4. **Claim a ticket.** Press **Claim** on an open, unassigned row. The UI shows
-   the actual returned document with `status: 'claimed'`, the verified user's
-   ID, and a server-generated `claimedAt`. The ticket leaves the open queue.
+   the actual returned document with `status: 'claimed'`, the fixed demo assignee
+   `demo-agent`, and a server-generated `claimedAt`. The ticket leaves the open queue.
    A competing claim receives HTTP 409; the UI also refreshes after a conflict.
 
-See **Under the hood** for the schema, index, query, and conditional
-update examples. Create more tickets to repeat the demo; there is no reset or
-seed action.
+See the [schema and index definitions](actions/lib/db.js) and
+[action implementations](actions) for the database operations. Create more
+tickets to repeat the demo; there is no reset or seed action.
 
 ## Action API
 
@@ -115,8 +116,8 @@ generated URLs from `web-src/src/config.json`.
 
 | Action | Request | Success | Expected rejection |
 | --- | --- | --- | --- |
-| `create-ticket` | POST: `title`, numeric `priority`, optional `description` | HTTP 201 and the created document | HTTP 422 for a genuine schema rejection |
-| `list-open` | GET: optional integer `limit`, 1-100; default 50 | HTTP 200, `{ items, limit }` | HTTP 400 for an invalid limit |
+| `create-ticket` | POST: `title`, numeric `priority`, optional `description` | HTTP 201 and the created document | `DbError` status (or 500), with its message prefixed by `Unable to create the ticket: `; generic HTTP 500 for other errors |
+| `list-open` | GET: no parameters; returns all open tickets | HTTP 200, `{ items }` | N/A |
 | `claim-ticket` | POST: `ticketId` | HTTP 200 and the claimed document | HTTP 409 if missing, assigned, or no longer open |
 
 Example create request:
@@ -135,10 +136,14 @@ Example claim request, using the ID returned by creation:
 { "ticketId": "<created-ticket-id>" }
 ```
 
-Unsupported methods return HTTP 405. Invalid claim parameters return HTTP 400.
-Missing or rejected authentication returns HTTP 401/403. Operational failures
-return HTTP 500; IMS HTTP failures other than 401/403, or a missing user subject,
-return HTTP 502 during claiming.
+Actions do not validate the HTTP method. Invalid claim parameters return HTTP 400.
+Missing or rejected authentication returns HTTP 401/403. All actions recognize
+database errors by `error.name === 'DbError'` and return the database HTTP status,
+falling back to 500 when absent. Their messages include the database details after
+the action-specific prefix: `Unable to create the ticket: `,
+`Unable to load open tickets: `, or `Unable to claim the ticket: `.
+Other errors return HTTP 500 with only the action-specific message, without
+internal details.
 
 ### Authentication and ownership
 
@@ -146,12 +151,11 @@ Requests need `Authorization: Bearer <user-token>` and `x-gw-ims-org-id`.
 The deployed `require-adobe-auth` validator checks authentication and organization
 authorization. Keep that annotation enabled.
 
-`claim-ticket` resolves the caller through Adobe's
-[UserInfo endpoint](https://developer.adobe.com/developer-console/docs/guides/authentication/UserAuthentication/ims#userinfo)
-and uses its `sub` as the assignee. Browser-supplied ownership is ignored, and
-technical-account identities are rejected. The workspace's separate S2S
-credentials are injected into Runtime actions for database access, not for
-identifying the human claimant.
+`claim-ticket` uses the fixed dummy assignee `demo-agent` to keep the example
+focused on ABDB's atomic conditional update. It does not look up or identify the
+signed-in user, and browser-supplied ownership is ignored. Verified per-user
+ownership is outside this demo's scope. The workspace's S2S credentials are
+still injected into Runtime actions for database access.
 
 ## Database initialization and limitations
 
@@ -240,8 +244,8 @@ IMS_OAUTH_S2S_ORG_ID=<test-workspace-org-id>
 IMS_OAUTH_S2S_SCOPES=["<test-workspace-scope>"]
 ```
 
-The user token must have `openid` and access to the selected organization.
-An S2S token cannot substitute for the human caller. Existing environment
+The user token authenticates gateway requests and must have access to the selected
+organization; S2S credentials are used for database access. Existing environment
 variables take precedence over this file; ensure they target the test workspace.
 
 ```sh

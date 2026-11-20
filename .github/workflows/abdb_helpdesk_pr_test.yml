@@ -1,6 +1,10 @@
-name: AIO App CI
+name: ABDB Helpdesk CI
 
-on: [pull_request]
+on:
+  pull_request:
+    paths:
+      - 'app-builder-database/helpdesk-worklist/**'
+      - '.github/workflows/abdb_helpdesk_pr_test.yml'
 jobs:
   test:
     name: Test PR
@@ -13,6 +17,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Prepare Context
+        shell: bash
+        run: cp -R app-builder-database/helpdesk-worklist/. .
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:

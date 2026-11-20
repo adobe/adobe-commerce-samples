@@ -1,3 +1,15 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
 jest.mock('@adobe/aio-sdk', () => ({
   Core: { AuthClient: { generateAccessToken: jest.fn() } }
 }))
@@ -13,6 +25,7 @@ let client, createIndex
 beforeEach(() => {
   jest.resetAllMocks()
   jest.spyOn(console, 'log').mockImplementation(() => {})
+  jest.spyOn(console, 'error').mockImplementation(() => {})
   process.env = {
     ...originalEnv,
     IMS_OAUTH_S2S_CLIENT_ID: 'test-client',
@@ -45,6 +58,9 @@ test('creates the validated collection before creating its partial index', async
   expect(client.createCollection).toHaveBeenCalledWith(TICKETS_COLLECTION, TICKET_COLLECTION_OPTIONS)
   expect(createIndex).toHaveBeenCalledWith(TICKETS_INDEXES[0].key, TICKETS_INDEXES[0].options)
   expect(client.createCollection.mock.invocationCallOrder[0]).toBeLessThan(createIndex.mock.invocationCallOrder[0])
+  expect(console.log).toHaveBeenCalledWith(
+    `[post-deploy-db-setup] Index creation results. ${TICKETS_COLLECTION}: 1 created, 0 failed.`
+  )
   expect(client.close).toHaveBeenCalledTimes(1)
 })
 

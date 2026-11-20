@@ -1,8 +1,19 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
 import actionUrls from './config.json'
 import actionWebInvoke from './utils'
 
 export const ACTION_NAMES = ['create-ticket', 'list-open', 'claim-ticket']
-export const WORKLIST_LIMIT = 50
 
 export function missingActions (urls = actionUrls) {
   return ACTION_NAMES.filter(name => !urls[`helpdesk-worklist/${name}`])
@@ -23,9 +34,8 @@ export function createApi (ims, { urls = actionUrls, signal } = {}) {
 
   return {
     async listOpen () {
-      const body = await invoke('list-open', { limit: WORKLIST_LIMIT }, 'GET')
-      if (!body || !Array.isArray(body.items) || body.limit !== WORKLIST_LIMIT ||
-        body.items.length > WORKLIST_LIMIT || body.items.some(ticket =>
+      const body = await invoke('list-open', {}, 'GET')
+      if (!body || !Array.isArray(body.items) || body.items.some(ticket =>
           !ticket || typeof ticket._id !== 'string' || typeof ticket.title !== 'string' ||
           ticket.status !== 'open' || ![1, 2, 3].includes(ticket.priority) ||
           typeof ticket.createdAt !== 'string' || !Number.isFinite(Date.parse(ticket.createdAt))

@@ -1,4 +1,16 @@
 /**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+/**
  * Post-deploy hook: initializes ticket collection validation and indexes.
  * Runs after `aio app deploy`.
  *
@@ -18,17 +30,10 @@ function parseScopes() {
   }
 }
 
-function isIndexExistsError(err) {
-  return (
-    err.code === 85 ||
-    err.code === 86 ||
-    /already exists|duplicate/i.test(err.message || '')
-  );
-}
 
 async function ensureCollectionIndexes(collection, collectionName, indexes) {
   let created = 0;
-  let skipped = 0;
+  let failed = 0;
 
   for (const idx of indexes) {
     const indexName = idx.options?.name || idx.name;
@@ -38,17 +43,14 @@ async function ensureCollectionIndexes(collection, collectionName, indexes) {
       created++;
       console.log(`  [${collectionName}] Created: ${indexName}`);
     } catch (err) {
-      if (isIndexExistsError(err)) {
-        skipped++;
-      } else {
-        console.warn(
-          `  [${collectionName}] Failed to create ${indexName}: ${err.message}`
-        );
-      }
+      failed++;
+      console.error(
+        `  [${collectionName}] Failed to create ${indexName}: ${err.message}`
+      );
     }
   }
 
-  return { created, skipped };
+  return { created, failed };
 }
 
 const postDeployDbSetup = async () => {
@@ -94,14 +96,10 @@ const postDeployDbSetup = async () => {
     client = await db.connect();
   } catch (error) {
     console.error(
-      `[post-deploy-db-setup] DB connection failed: ${error.message}`
-    );
-    console.error(
       '[post-deploy-db-setup] Indexes were NOT created — check the configuration and redeploy.'
     );
     return;
   }
-
 
   // createCollection fails with 409 if the collection exists, so only create it when
   // missing. This keeps the hook safe to rerun on every deploy.
@@ -120,7 +118,7 @@ const postDeployDbSetup = async () => {
   );
 
   console.log(
-    `[post-deploy-db-setup] Done. ${TICKETS_COLLECTION}: ${tickets.created} created, ${tickets.skipped} existed.`
+    `[post-deploy-db-setup] Index creation results. ${TICKETS_COLLECTION}: ${tickets.created} created, ${tickets.failed} failed.`
   );
 
   try {

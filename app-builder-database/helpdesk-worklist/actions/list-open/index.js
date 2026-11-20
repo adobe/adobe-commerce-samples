@@ -1,27 +1,21 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
 const { Core } = require('@adobe/aio-sdk')
 const libDb = require('@adobe/aio-lib-db')
 const { TICKETS_COLLECTION } = require('../lib/db')
 
 async function main (params) {
   const logger = Core.Logger('list-open', { level: params.LOG_LEVEL || 'info' })
-  if (params.__ow_method !== 'get') {
-    logger.info('Rejected request: list-open requires GET.')
-    return {
-      statusCode: 405,
-      headers: { Allow: 'GET' },
-      body: { error: 'Use GET to list open tickets.' }
-    }
-  }
-
-  const limit = params.limit === undefined ? 50 : Number(params.limit)
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-    logger.info('Rejected request: invalid worklist limit.')
-    return {
-      statusCode: 400,
-      body: { error: 'Limit must be an integer between 1 and 100.' }
-    }
-  }
-
   let client
   try {
     const token = await Core.AuthClient.generateAccessToken(params)
@@ -42,13 +36,18 @@ async function main (params) {
         createdAt: 1,
         assigneeId: 1
       })
-      .limit(limit)
       .toArray()
 
-    return { statusCode: 200, body: { items, limit } }
+    return { statusCode: 200, body: { items } }
   } catch (error) {
     logger.error(error.message)
-    return { statusCode: 500, body: { error: 'Unable to load open tickets.' } }
+    let message = 'Unable to load open tickets'
+    let statusCode = 500
+    if (error.name === 'DbError') {
+      message = `${message}: ${error.message}`
+      statusCode = error.httpStatusCode || statusCode
+    }
+    return { statusCode, body: { error: message } }
   } finally {
     if (client) await client.close()
   }
