@@ -9,7 +9,6 @@ jobs:
   test:
     name: Test PR
     runs-on: ${{ matrix.os }}
-    environment: stage
     strategy:
       matrix:
         node-version: ['20']
@@ -31,20 +30,10 @@ jobs:
         with:
           os: ${{ matrix.os }}
           version: 11.x.x
-      - name: Auth
-        uses: adobe/aio-apps-action@4.1.0
-        with:
-          os: ${{ matrix.os }}
-          command: oauth_sts
-          CLIENTID: ${{ secrets.CLIENTID }}
-          CLIENTSECRET: ${{ secrets.CLIENTSECRET }}
-          TECHNICALACCOUNTID: ${{ secrets.TECHNICALACCID }}
-          TECHNICALACCOUNTEMAIL: ${{ secrets.TECHNICALACCEMAIL }}
-          IMSORGID: ${{ secrets.IMSORGID }}
-          SCOPES: ${{ secrets.SCOPES }}
       - name: Build
         env:
-          AIO_RUNTIME_NAMESPACE: ${{ secrets.AIO_RUNTIME_NAMESPACE }}
+          # Used only to generate action URLs; this workflow does not deploy.
+          AIO_RUNTIME_NAMESPACE: helpdesk-ci
         uses: adobe/aio-apps-action@4.1.0
         with:
           os: ${{ matrix.os }}
