@@ -1,0 +1,45 @@
+name: ABDB Helpdesk CI
+
+on:
+  pull_request:
+    paths:
+      - 'app-builder-database/helpdesk-worklist/**'
+      - '.github/workflows/abdb_helpdesk_pr_test.yml'
+jobs:
+  test:
+    name: Test PR
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        node-version: ['20']
+        os: [macOS-latest, ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare Context
+        shell: bash
+        run: cp -R app-builder-database/helpdesk-worklist/. .
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: npm install
+        run: npm i
+      - name: Setup CLI
+        uses: adobe/aio-cli-setup-action@1.3.0
+        with:
+          os: ${{ matrix.os }}
+          version: 11.x.x
+      - name: Build
+        env:
+          # Used only to generate action URLs; this workflow does not deploy.
+          AIO_RUNTIME_NAMESPACE: helpdesk-ci
+        uses: adobe/aio-apps-action@4.1.0
+        with:
+          os: ${{ matrix.os }}
+          command: build
+      - name: Test
+        uses: adobe/aio-apps-action@4.1.0
+        with:
+          os: ${{ matrix.os }}
+          command: test
