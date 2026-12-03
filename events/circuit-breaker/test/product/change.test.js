@@ -13,57 +13,57 @@
 import { describe, expect, test } from "vitest";
 
 import {
-	extractProduct,
-	productFingerprint,
-	productKey,
+  extractProduct,
+  productFingerprint,
+  productKey,
 } from "#product/change";
 
 import { PRODUCT } from "../fixtures/product.js";
 
 describe("extractProduct", () => {
-	test("reads the product from `data.value` (Commerce event shape)", () => {
-		expect(extractProduct({ data: { value: PRODUCT } })).toEqual(PRODUCT);
-	});
+  test("reads the product from `data.value` (Commerce event shape)", () => {
+    expect(extractProduct({ data: { value: PRODUCT } })).toEqual(PRODUCT);
+  });
 
-	test("falls back to `data` when there is no `value` wrapper", () => {
-		expect(extractProduct({ data: PRODUCT })).toEqual(PRODUCT);
-	});
+  test("falls back to `data` when there is no `value` wrapper", () => {
+    expect(extractProduct({ data: PRODUCT })).toEqual(PRODUCT);
+  });
 
-	test("returns undefined fields when the payload is missing", () => {
-		expect(extractProduct({})).toEqual({
-			description: undefined,
-			name: undefined,
-			price: undefined,
-			sku: undefined,
-		});
-	});
+  test("returns undefined fields when the payload is missing", () => {
+    expect(extractProduct({})).toEqual({
+      description: undefined,
+      name: undefined,
+      price: undefined,
+      sku: undefined,
+    });
+  });
 
-	test("drops fields that are not part of the normalized product", () => {
-		const product = extractProduct({
-			data: { value: { ...PRODUCT, extension_attributes: { foo: "bar" } } },
-		});
+  test("drops fields that are not part of the normalized product", () => {
+    const product = extractProduct({
+      data: { value: { ...PRODUCT, extension_attributes: { foo: "bar" } } },
+    });
 
-		expect(product).toEqual(PRODUCT);
-	});
+    expect(product).toEqual(PRODUCT);
+  });
 });
 
 describe("productKey", () => {
-	test("scopes the key to the product SKU", () => {
-		expect(productKey(PRODUCT)).toBe("product_ANVIL-01");
-	});
+  test("scopes the key to the product SKU", () => {
+    expect(productKey(PRODUCT)).toBe("product_ANVIL-01");
+  });
 });
 
 describe("productFingerprint", () => {
-	test("contains exactly the propagated fields", () => {
-		expect(productFingerprint(PRODUCT)).toEqual({
-			description: PRODUCT.description,
-			name: PRODUCT.name,
-			price: PRODUCT.price,
-			sku: PRODUCT.sku,
-		});
-	});
+  test("contains exactly the propagated fields", () => {
+    expect(productFingerprint(PRODUCT)).toEqual({
+      description: PRODUCT.description,
+      name: PRODUCT.name,
+      price: PRODUCT.price,
+      sku: PRODUCT.sku,
+    });
+  });
 
-	test("is stable for the same product", () => {
-		expect(productFingerprint(PRODUCT)).toEqual(productFingerprint(PRODUCT));
-	});
+  test("is stable for the same product", () => {
+    expect(productFingerprint(PRODUCT)).toEqual(productFingerprint(PRODUCT));
+  });
 });

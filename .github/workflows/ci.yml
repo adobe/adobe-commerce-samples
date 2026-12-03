@@ -1,0 +1,97 @@
+name: CI
+
+# Installs every affected sample project and runs whatever checks it defines
+# (lint / format / typecheck / build / unit tests). Renovate waits for this
+# workflow to pass before automerging its PRs.
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    name: Detect projects
+    runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.detect.outputs.projects }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed projects
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          case "$EVENT_NAME" in
+            pull_request) mapfile -t changed < <(git diff --name-only "$PR_BASE...$PR_HEAD") ;;
+            push) mapfile -t changed < <(git diff --name-only "$PUSH_BEFORE..$PUSH_AFTER" 2>/dev/null || true) ;;
+            *) changed=() ;;
+          esac
+
+          # No changed files (manual run, or a push whose "before" commit is unknown) means "check everything".
+          projects=$(node .github/scripts/discover-projects.mjs "${changed[@]}")
+          echo "projects=$projects" >> "$GITHUB_OUTPUT"
+          echo "$projects" | jq .
+
+  check:
+    name: ${{ matrix.project }}
+    needs: detect
+    if: needs.detect.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.detect.outputs.projects) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Use Node.js ${{ matrix.node }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Install dependencies
+        run: ${{ matrix.install }} --no-audit --no-fund
+
+      - name: Run checks
+        if: matrix.checks != ''
+        env:
+          CHECKS: ${{ matrix.checks }}
+        run: |
+          for check in $CHECKS; do
+            echo "::group::npm run $check"
+            npm run "$check"
+            echo "::endgroup::"
+          done
+
+  # Stable check name to mark as required in branch protection (the matrix job names vary per PR).
+  result:
+    name: CI result
+    needs: [detect, check]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any project failed
+        if: needs.detect.result != 'success' || contains(fromJSON('["failure", "cancelled"]'), needs.check.result)
+        run: exit 1
