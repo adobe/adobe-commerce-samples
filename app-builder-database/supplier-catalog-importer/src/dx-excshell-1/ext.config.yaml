@@ -1,0 +1,128 @@
+operations:
+  view:
+    - type: web
+      impl: index.html
+actions: actions
+web: web-src
+runtimeManifest:
+  packages:
+    supplier-catalog:
+      license: Apache-2.0
+      actions:
+        workspace-status:
+          function: actions/workspace-status/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        initialize-workspace:
+          function: actions/initialize-workspace/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        list-suppliers:
+          function: actions/list-suppliers/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        list-products:
+          function: actions/list-products/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        create-product:
+          function: actions/create-product/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        get-product:
+          function: actions/get-product/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        update-product:
+          function: actions/update-product/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        upsert-product:
+          function: actions/upsert-product/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        save-review:
+          function: actions/save-review/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        delete-rejected-product:
+          function: actions/delete-rejected-product/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        import-catalog:
+          function: actions/import-catalog/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        batch-update-product:
+          function: actions/batch-update-product/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+        scan-pending:
+          function: actions/scan-pending/index.js
+          web: 'yes'
+          runtime: nodejs:26
+          inputs:
+            AIO_DB_REGION: $AIO_DB_REGION
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
