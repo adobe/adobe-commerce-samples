@@ -15,8 +15,7 @@
     ":preserveSemverRanges",
     ":rebaseStalePrs",
     ":renovatePrefix",
-    ":updateNotScheduled",
-    ":separateMultipleMajorReleases"
+    ":updateNotScheduled"
   ],
   "automerge": true,
   "platformAutomerge": false,
