@@ -1,0 +1,100 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    "config:recommended",
+    "customManagers:biomeVersions",
+    "group:recommended",
+    "group:monorepos",
+    "group:definitelyTyped",
+    "helpers:disableTypesNodeMajor",
+    "helpers:pinGitHubActionDigestsToSemver",
+    "security:minimumReleaseAgeNpm",
+    ":ignoreUnstable",
+    ":prConcurrentLimitNone",
+    ":preserveSemverRanges",
+    ":rebaseStalePrs",
+    ":renovatePrefix",
+    ":updateNotScheduled",
+    ":separateMultipleMajorReleases"
+  ],
+  "automerge": true,
+  "platformAutomerge": false,
+  "vulnerabilityAlerts": {
+    "automerge": true
+  },
+  "osvVulnerabilityAlerts": true,
+  "branchPrefix": "renovate/",
+  "commitMessagePrefix": "RENOVATE: ",
+  "labels": ["dependencies"],
+  "postUpdateOptions": ["npmDedupe"],
+  "customManagers": [
+    {
+      "description": "App Builder action runtimes (runtime: nodejs:24) in app/ext/actions .config.yaml files",
+      "customType": "regex",
+      "managerFilePatterns": ["/\\.config\\.yaml$/"],
+      "matchStrings": ["runtime: ['\"]?nodejs:(?<currentValue>\\d+)['\"]?"],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "node-version",
+      "versioningTemplate": "node"
+    },
+    {
+      "description": "aio CLI version installed by adobe/aio-cli-setup-action in workflows",
+      "customType": "regex",
+      "managerFilePatterns": ["/\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "adobe/aio-cli-setup-action@[^\\n]+[\\s\\S]+?version:\\s*(?<currentValue>[\\dx.]+)"
+      ],
+      "depNameTemplate": "@adobe/aio-cli",
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-non-major",
+      "matchUpdateTypes": ["minor", "patch"],
+      "schedule": ["on Monday"]
+    },
+    {
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "schedule": ["on Monday"]
+    },
+    {
+      "description": "One branch/PR per sample project (each sample is an independent npm project)",
+      "matchManagers": ["npm"],
+      "additionalBranchPrefix": "{{packageFileDir}}-",
+      "commitMessageSuffix": "({{packageFileDir}})"
+    },
+    {
+      "description": "Admin UI SDK v1 samples are small and closely related: update them together",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["admin-ui-sdk/v1/**"],
+      "additionalBranchPrefix": "admin-ui-sdk-v1-",
+      "commitMessageSuffix": "(admin-ui-sdk v1)"
+    },
+    {
+      "description": "Admin UI SDK v2 samples are small and closely related: update them together",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["admin-ui-sdk/v2/**"],
+      "additionalBranchPrefix": "admin-ui-sdk-v2-",
+      "commitMessageSuffix": "(admin-ui-sdk v2)"
+    },
+    {
+      "groupName": "aio-commerce-sdk",
+      "matchPackageNames": [
+        "@adobe/aio-commerce-lib-*",
+        "@adobe/aio-commerce-sdk*"
+      ],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      "groupName": "node version",
+      "matchPackageNames": ["node"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    }
+  ]
+}

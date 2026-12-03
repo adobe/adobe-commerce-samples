@@ -10,10 +10,11 @@
  * governing permissions and limitations under the License.
  */
 
+import { Tab, TabList, TabPanel, Tabs } from "@react-spectrum/s2";
+
 import { AboutView } from "#web/components/about-view.tsx";
 import { SettingsView } from "#web/components/settings-view.tsx";
 import { Welcome } from "#web/components/welcome.tsx";
-import { Tab, TabList, TabPanel, Tabs } from "@react-spectrum/s2";
 
 /** Entrypoint for the main page of the app. */
 export function MainPage() {
