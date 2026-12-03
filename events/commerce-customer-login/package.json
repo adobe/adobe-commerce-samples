@@ -3,8 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "dependencies": {
-    "@adobe/aio-commerce-lib-app": "^2.0.0",
-    "@adobe/aio-commerce-sdk": "^2.0.0",
+    "@adobe/aio-commerce-lib-app": "2.3.0-alpha-20261203134759",
+    "@adobe/aio-commerce-sdk": "2.1.1-alpha-20261203134759",
     "@adobe/aio-lib-core-logging": "^3"
   },
   "devDependencies": {

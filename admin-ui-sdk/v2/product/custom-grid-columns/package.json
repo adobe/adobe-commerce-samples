@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@adobe/aio-commerce-lib-app": "^2.0.0",
-    "@adobe/aio-commerce-sdk": "^2.0.0"
+    "@adobe/aio-commerce-lib-app": "2.3.0-alpha-20261203134759",
+    "@adobe/aio-commerce-sdk": "2.1.1-alpha-20261203134759"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.3",
