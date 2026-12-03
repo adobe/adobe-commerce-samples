@@ -1,0 +1,36 @@
+# package directories
+node_modules
+jspm_packages
+
+# build
+build
+dist
+.manifest-dist.yml
+
+# Config
+config.json
+.env*
+!/.env.example
+.aio
+
+# Adobe I/O console config
+console.json
+
+# IDE & Temp
+.cache
+.idea
+.vscode
+.aws.tmp.creds.json
+.wskdebug.props.tmp
+
+# Parcel
+.parcel-cache
+
+# OSX
+.DS_Store
+
+# yeoman
+.yo-repository
+
+# logs folder for aio-run-detached
+logs
