@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@adobe/aio-commerce-lib-admin-ui": "1.3.1-alpha-20261203134759",
-    "@adobe/aio-commerce-lib-app": "2.3.0-alpha-20261203134759",
-    "@adobe/aio-commerce-sdk": "2.1.1-alpha-20261203134759",
+    "@adobe/aio-commerce-lib-admin-ui": "1.4.0-alpha-20261204152333",
+    "@adobe/aio-commerce-lib-app": "2.4.0-alpha-20261204152333",
+    "@adobe/aio-commerce-sdk": "2.1.2-alpha-20261204152333",
     "@react-spectrum/s2": "^1.5.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
