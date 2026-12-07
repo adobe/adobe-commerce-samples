@@ -1,0 +1,37 @@
+{
+  "name": "@adobe/event-attendance-reports-demo",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "targets": {
+    "default": {
+      "includeNodeModules": true,
+      "context": "browser"
+    }
+  },
+  "scripts": {
+    "dev": "aio app run",
+    "lint": "biome lint --no-errors-on-unmatched",
+    "lint:fix": "biome lint --write --no-errors-on-unmatched",
+    "format": "biome format --write --no-errors-on-unmatched",
+    "format:check": "biome format --no-errors-on-unmatched",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@adobe/aio-lib-core-auth": "^1.1.0",
+    "@adobe/aio-lib-db": "^1.1.0",
+    "@adobe/aio-lib-files": "^4.0.0",
+    "@adobe/exc-app": "^1.4.0",
+    "@adobe/react-spectrum": "^3.40.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.3",
+    "parcel": "^2.16.0",
+    "ultracite": "^7.9.3"
+  }
+}
