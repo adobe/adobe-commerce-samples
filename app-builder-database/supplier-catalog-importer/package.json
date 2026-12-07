@@ -1,0 +1,35 @@
+{
+  "name": "@adobe/supplier-catalog-importer-reference-app",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Adobe Inc.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@adobe/aio-lib-core-auth": "^1.1.0",
+    "@adobe/aio-lib-core-logging": "^3.0.2",
+    "@adobe/aio-lib-db": "^1.1.0",
+    "@adobe/exc-app": "^1.4.0",
+    "@adobe/react-spectrum": "^3.40.0",
+    "prismjs": "^1.30.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "@babel/plugin-transform-react-jsx": "^7.28.0",
+    "@biomejs/biome": "2.5.3",
+    "js-yaml": "^4.3.2"
+  },
+  "aio-app-builder-templates": [
+    "@adobe/generator-app-excshell"
+  ]
+}
