@@ -1,6 +1,6 @@
 # The [pre-app-build] hooks are auto-generated. Do not remove or manually edit.
 hooks:
-  pre-app-build: EXTENSION=configuration/1 npx aio-commerce-lib-app hooks pre-app-build
+  pre-app-build: aio commerce app hooks pre-app-build --extension-point commerce/configuration/1
 
 operations:
   workerProcess:
@@ -19,7 +19,6 @@ runtimeManifest:
           web: yes
           runtime: nodejs:24
           inputs:
-            LOG_LEVEL: $LOG_LEVEL
             AIO_COMMERCE_CONFIG_ENCRYPTION_KEY: $AIO_COMMERCE_CONFIG_ENCRYPTION_KEY
           annotations:
             final: true
@@ -28,8 +27,8 @@ runtimeManifest:
           function: .generated/actions/app-management/scope-tree.js
           web: yes
           runtime: nodejs:24
-          inputs:
-            LOG_LEVEL: $LOG_LEVEL
           annotations:
             final: true
             require-adobe-auth: true
+      inputs:
+        LOG_LEVEL: $LOG_LEVEL

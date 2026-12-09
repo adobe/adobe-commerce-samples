@@ -2,9 +2,9 @@ web: web-src
 
 # The [pre-app-build] hooks are auto-generated. Do not remove or manually edit.
 hooks:
-  pre-app-build: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-build
-  pre-app-dev: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-dev
-  pre-app-run: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-run
+  pre-app-build: aio commerce app hooks pre-app-build --extension-point commerce/backend-ui/2
+  pre-app-dev: aio commerce app hooks pre-app-dev --extension-point commerce/backend-ui/2
+  pre-app-run: aio commerce app hooks pre-app-run --extension-point commerce/backend-ui/2
 
 operations:
   # These worker processes definitions are auto-generated. Do not remove or manually edit.

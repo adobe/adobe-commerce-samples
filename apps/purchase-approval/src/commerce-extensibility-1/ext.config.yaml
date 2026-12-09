@@ -1,7 +1,7 @@
 # The [pre-app-build] hooks are auto-generated. Do not remove or manually edit.
 hooks:
-  pre-app-build: EXTENSION=extensibility/1 npx aio-commerce-lib-app hooks pre-app-build
-  post-app-deploy: EXTENSION=extensibility/1 npx aio-commerce-lib-app hooks post-app-deploy
+  pre-app-build: aio commerce app hooks pre-app-build --extension-point commerce/extensibility/1
+  post-app-deploy: aio commerce app hooks post-app-deploy --extension-point commerce/extensibility/1
 
 operations:
   workerProcess:
@@ -21,8 +21,6 @@ runtimeManifest:
           function: .generated/actions/app-management/app-config.js
           web: yes
           runtime: nodejs:24
-          inputs:
-            LOG_LEVEL: $LOG_LEVEL
           annotations:
             final: true
             require-adobe-auth: true
@@ -30,29 +28,22 @@ runtimeManifest:
           function: .generated/actions/app-management/association.js
           web: yes
           runtime: nodejs:24
-          inputs:
-            LOG_LEVEL: $LOG_LEVEL
           annotations:
             final: true
             require-adobe-auth: true
+            include-ims-credentials: true
         installation:
           function: .generated/actions/app-management/installation.js
           web: yes
           runtime: nodejs:24
-          inputs:
-            LOG_LEVEL: $LOG_LEVEL
-            AIO_COMMERCE_AUTH_IMS_CLIENT_ID: $AIO_COMMERCE_AUTH_IMS_CLIENT_ID
-            AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS: $AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS
-            AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID: $AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID
-            AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL: $AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL
-            AIO_COMMERCE_AUTH_IMS_ORG_ID: $AIO_COMMERCE_AUTH_IMS_ORG_ID
-            AIO_COMMERCE_AUTH_IMS_SCOPES: $AIO_COMMERCE_AUTH_IMS_SCOPES
           annotations:
             final: true
             require-adobe-auth: true
             include-ims-credentials: true
           limits:
             timeout: 600000
+      inputs:
+        LOG_LEVEL: $LOG_LEVEL
 
     PurchaseApproval:
       license: Apache-2.0
