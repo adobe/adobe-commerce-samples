@@ -1,0 +1,81 @@
+# Copyright 2026 Adobe. Licensed under the Apache License, Version 2.0.
+application:
+  actions: actions
+  web: web-src
+  runtimeManifest:
+    packages:
+      attendance:
+        license: Apache-2.0
+        actions:
+          inspect:
+            function: actions/inspect/index.js
+            web: 'yes'
+            runtime: nodejs:26
+            inputs:
+              AIO_DB_REGION: $AIO_DB_REGION
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+          initialize:
+            function: actions/initialize/index.js
+            web: 'yes'
+            runtime: nodejs:26
+            inputs:
+              AIO_DB_REGION: $AIO_DB_REGION
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+          provisioning-status:
+            function: actions/provisioning-status/index.js
+            web: 'yes'
+            runtime: nodejs:26
+            inputs:
+              AIO_DB_REGION: $AIO_DB_REGION
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+          generate-data:
+            function: actions/generate-data/index.js
+            web: 'yes'
+            runtime: nodejs:26
+            inputs:
+              AIO_DB_REGION: $AIO_DB_REGION
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+          report:
+            function: actions/report/index.js
+            web: 'yes'
+            runtime: nodejs:26
+            inputs:
+              AIO_DB_REGION: $AIO_DB_REGION
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+          export:
+            function: actions/export/index.js
+            web: 'yes'
+            runtime: nodejs:26
+            inputs:
+              AIO_DB_REGION: $AIO_DB_REGION
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+          events:
+            function: actions/events/index.js
+            web: 'yes'
+            runtime: nodejs:26
+            inputs:
+              AIO_DB_REGION: $AIO_DB_REGION
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+          reset:
+            function: actions/reset/index.js
+            web: 'yes'
+            runtime: nodejs:26
+            inputs:
+              AIO_DB_REGION: $AIO_DB_REGION
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
