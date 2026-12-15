@@ -42,7 +42,7 @@ jobs:
           os: ${{ matrix.os }}
           version: 10.x.x
       - name: Auth
-        uses: adobe/aio-apps-action@94ec51a7f5506c0690cf209ab8d64c4b9ea0a1ac # 3.3.0
+        uses: adobe/aio-apps-action@6d7fdea67de9ef5ee3bf4c730aeaa5eaa7e2c533 # 4.1.0
         with:
           os: ${{ matrix.os }}
           command: oauth_sts
@@ -55,12 +55,12 @@ jobs:
       - name: Build
         env:
           AIO_RUNTIME_NAMESPACE: ${{ secrets.AIO_RUNTIME_NAMESPACE_STAGE }}
-        uses: adobe/aio-apps-action@94ec51a7f5506c0690cf209ab8d64c4b9ea0a1ac # 3.3.0
+        uses: adobe/aio-apps-action@6d7fdea67de9ef5ee3bf4c730aeaa5eaa7e2c533 # 4.1.0
         with:
           os: ${{ matrix.os }}
           command: build
       - name: Test
-        uses: adobe/aio-apps-action@94ec51a7f5506c0690cf209ab8d64c4b9ea0a1ac # 3.3.0
+        uses: adobe/aio-apps-action@6d7fdea67de9ef5ee3bf4c730aeaa5eaa7e2c533 # 4.1.0
         with:
           os: ${{ matrix.os }}
           command: test
