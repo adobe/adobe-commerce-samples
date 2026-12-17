@@ -24,8 +24,8 @@
     "react-dom": "^19.2.7"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.7",
-    "@babel/preset-react": "^7.29.7",
+    "@babel/core": "^8.0.0",
+    "@babel/preset-react": "^8.0.0",
     "@biomejs/biome": "^2.5.3",
     "@tsconfig/bases": "^1.0.28",
     "@types/react": "^19.2.17",
