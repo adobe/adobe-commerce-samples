@@ -23,7 +23,7 @@
     "@babel/plugin-transform-react-jsx": "^8.0.0",
     "@babel/polyfill": "^7.12.1",
     "@babel/preset-env": "^8.0.0",
-    "jest": "^29.4.2"
+    "jest": "^30.0.0"
   },
   "engines": {
     "node": "^24"
