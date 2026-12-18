@@ -9,7 +9,7 @@
     "@adobe/uix-core": "^1.1.10",
     "@adobe/uix-guest": "^1.1.10",
     "@spectrum-icons/workflow": "^4.2.4",
-    "cloudevents": "^6.0.3",
+    "cloudevents": "^10.0.0",
     "core-js": "^3.27.2",
     "got": "^11.8.5",
     "node-fetch": "^3.3.0",

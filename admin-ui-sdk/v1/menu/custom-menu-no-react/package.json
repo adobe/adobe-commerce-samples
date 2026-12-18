@@ -7,7 +7,7 @@
       "@adobe/exc-app": "^1.4.20",
       "@adobe/uix-core": "^1.1.10",
       "@adobe/uix-guest": "^1.1.10",
-      "cloudevents": "^6.0.3",
+      "cloudevents": "^10.0.0",
       "core-js": "^3.46.0",
       "got": "^11.8.5",
       "node-fetch": "^3.3.0",
