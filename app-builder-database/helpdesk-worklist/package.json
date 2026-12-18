@@ -22,7 +22,7 @@
     "@eslint/js": "^8.57.1",
     "dotenv": "^16.6.1",
     "eslint": "^8",
-    "eslint-plugin-jest": "^27.2.3",
+    "eslint-plugin-jest": "^29.0.0",
     "eslint-plugin-react": "^7.37.5",
     "globals": "^13.24.0",
     "jest": "^29",
