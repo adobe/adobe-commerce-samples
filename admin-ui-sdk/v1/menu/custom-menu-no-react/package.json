@@ -9,7 +9,7 @@
       "@adobe/uix-guest": "^1.1.10",
       "cloudevents": "^6.0.3",
       "core-js": "^3.46.0",
-      "got": "^11.8.5",
+      "got": "^16.0.0",
       "node-fetch": "^3.3.0",
       "oauth-1.0a": "^2.2.6",
       "regenerator-runtime": "^0.14.0",
