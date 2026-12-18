@@ -17,10 +17,7 @@ const DEFAULT_NODE_VERSION = "24";
 const GLOBAL_PATHS = [".github/workflows/ci.yml", ".github/scripts/discover-projects.mjs"];
 
 // Projects this workflow does not check at all.
-const EXCLUDED_PROJECTS = [
-  // Covered by its own workflow (abdb_helpdesk_pr_test.yml).
-  "app-builder-database/helpdesk-worklist",
-];
+const EXCLUDED_PROJECTS = [];
 
 // Checks that are known to be broken on main. Remove an entry once the sample is fixed.
 const SKIPPED_CHECKS = {
