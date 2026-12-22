@@ -15,7 +15,7 @@
     "@adobe/aio-lib-state": "^5.0.0",
     "@adobe/aio-sdk": "^6.0.0",
     "@adobe/exc-app": "^1.4.1",
-    "@adobe/generator-add-action-generic": "^1.0.1",
+    "@adobe/generator-add-action-generic": "^3.0.0",
     "@adobe/generator-add-web-assets-exc-react": "^1.0.2",
     "@adobe/generator-app-events-generic": "^2.0.1",
     "@adobe/react-spectrum": "^3.35.1",
