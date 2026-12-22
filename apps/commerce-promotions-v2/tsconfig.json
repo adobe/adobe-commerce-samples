@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "rootDir": ".",
+    "outDir": "dist",
+    "types": ["node", "jest"],
+    "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "actions/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "web-src/**/*.tsx", "web-src/**/*.ts", "app.commerce.config.ts", "vite.config.ts"],
+  "exclude": ["node_modules", "dist", "**/.generated/**", "src/commerce-backend-ui-2/web-src"]
+}

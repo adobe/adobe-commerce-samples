@@ -1,0 +1,64 @@
+{
+  "name": "commerce-promotions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "@parcel/resolver-default": {
+    "packageExports": true
+  },
+  "engines": {
+    "node": ">=22.18 <25"
+  },
+  "scripts": {
+    "generate": "node scripts/ensure-snapshot.mjs && node scripts/prepare-ui.mjs && aio-commerce-lib-app generate all",
+    "pretypecheck": "node scripts/ensure-snapshot.mjs && node scripts/prepare-ui.mjs",
+    "typecheck": "tsc --noEmit && npm run typecheck:web-src",
+    "build": "npm run generate && npm run typecheck && node scripts/build.mjs",
+    "build:app": "aio app build --web-optimize",
+    "test": "jest --runInBand",
+    "test:ui": "node --test tests/promotion-ux.test.mjs",
+    "test:acceptance": "npm test -- --runTestsByPath tests/promotion-acceptance.test.ts tests/native-catalog.test.ts tests/promotion-display.test.ts && npm run test:ui",
+    "pretest": "node scripts/ensure-snapshot.mjs",
+    "verify": "npm run build && npm test",
+    "snapshot:export": "node --env-file=.env scripts/run-tool.mjs export-snapshot",
+    "snapshot:publish": "node --env-file=.env scripts/run-tool.mjs publish-snapshot",
+    "predev": "node scripts/prepare-ui.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "benchmark": "node scripts/run-tool.mjs benchmark",
+    "typecheck:web-src": "tsc --noEmit -p web-src/tsconfig.json"
+  },
+  "dependencies": {
+    "@adobe/aio-commerce-lib-admin-ui": "1.1.0",
+    "@adobe/aio-commerce-lib-app": "2.0.0",
+    "@adobe/aio-commerce-lib-config": "^1.8.0",
+    "@adobe/aio-commerce-sdk": "^1.4.2",
+    "@adobe/aio-lib-db": "^1.1.0",
+    "@adobe/aio-lib-state": "^5.4.0",
+    "@adobe/uix-guest": "^1.0.0",
+    "@internationalized/date": "^3.12.4",
+    "@react-spectrum/s2": "^1.8.2",
+    "bson": "^6.10.3",
+    "graphql": "16.14.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@babel/preset-react": "^7.29.7",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "fast-check": "^4.11.0",
+    "jest": "^30.0.0",
+    "playwright": "^1.65.0",
+    "typescript": "~6.0.3",
+    "unplugin-parcel-macros": "^0.2.0",
+    "vite": "^7.0.0"
+  },
+  "imports": {
+    "#app.commerce.config": "./src/commerce-extensibility-1/.generated/app.commerce.config.js",
+    "#web/*": "./src/commerce-backend-ui-2/web-src/src/*"
+  }
+}
