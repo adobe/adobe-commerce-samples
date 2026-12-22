@@ -1,0 +1,45 @@
+name: Deploy promotion revision
+
+on:
+  repository_dispatch:
+    types: [promotions-rollout]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promotions-production
+  cancel-in-progress: false
+
+jobs:
+  rollout:
+    runs-on: ubuntu-latest
+    environment: promotions-production
+    timeout-minutes: 20
+    env:
+      AIO_DB_REGION: ${{ vars.AIO_DB_REGION || 'amer' }}
+      AIO_COMMERCE_AUTH_IMS_CLIENT_ID: ${{ secrets.AIO_COMMERCE_AUTH_IMS_CLIENT_ID }}
+      AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS: ${{ secrets.AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS }}
+      AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID: ${{ secrets.AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID }}
+      AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL: ${{ secrets.AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL }}
+      AIO_COMMERCE_AUTH_IMS_ORG_ID: ${{ secrets.AIO_COMMERCE_AUTH_IMS_ORG_ID }}
+      AIO_COMMERCE_AUTH_IMS_SCOPES: ${{ secrets.AIO_COMMERCE_AUTH_IMS_SCOPES }}
+      COMMERCE_STORE_ID: ${{ vars.COMMERCE_STORE_ID }}
+      AIO_PROJECT_CONFIG: ${{ secrets.AIO_PROJECT_CONFIG }}
+      AIO_RUNTIME_NAMESPACE: ${{ secrets.AIO_RUNTIME_NAMESPACE }}
+      AIO_RUNTIME_AUTH: ${{ secrets.AIO_RUNTIME_AUTH }}
+      PREVIEW_PUBLIC_KEY: ${{ secrets.PREVIEW_PUBLIC_KEY }}
+      PREVIEW_ISSUER: ${{ vars.PREVIEW_ISSUER }}
+      PREVIEW_AUDIENCE: ${{ vars.PREVIEW_AUDIENCE }}
+      ROLLOUT_ID: ${{ github.event.client_payload.rollout_id }}
+      ROLLOUT_REVISION: ${{ github.event.client_payload.revision }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --include=dev
+      - run: npm install --global @adobe/aio-cli@11.2.0
+      - name: Validate, deploy and record the immutable revision
+        run: node scripts/run-tool.mjs rollout

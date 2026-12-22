@@ -1,0 +1,2233 @@
+{
+  "schema_version": 1,
+  "description": "Manual acceptance specification with a separate CI-safe backend fixture runner; no live runner is implemented.",
+  "recorded_on": "2026-11-18",
+  "last_updated_on": "2026-11-20",
+  "ci_automation": {
+    "command": "npm run test:acceptance",
+    "backend_runner": "tests/promotion-acceptance.test.ts",
+    "browser_runner": "tests/promotion-ux.test.mjs",
+    "scope": "Real evaluators, discount patches, display builder and coupon action/ledger with isolated fixtures; merchant authoring/lifecycle in Playwright against fixture APIs.",
+    "skipped_cases": {
+      "TEST-34": "Deferred; not confirmed manually.",
+      "TEST-35": "Retired; not confirmed manually.",
+      "TEST-26": "Removed: Commerce owns unit and quantity-tier pricing; the app no longer keeps product data. Historical result retained.",
+      "TEST-27": "Removed: Commerce owns unit and quantity-tier pricing; the app no longer keeps product data. Historical result retained.",
+      "TEST-28": "Removed: Commerce owns unit and quantity-tier pricing; the app no longer keeps product data. Historical result retained.",
+      "TEST-29": "Removed: Commerce owns unit and quantity-tier pricing; the app no longer keeps product data. Historical result retained.",
+      "TEST-30": "Removed: Commerce owns unit and quantity-tier pricing; the app no longer keeps product data. Historical result retained.",
+      "TEST-31": "Removed: Commerce owns unit and quantity-tier pricing; the app no longer keeps product data. Historical result retained.",
+      "TEST-32": "Removed: Commerce owns unit and quantity-tier pricing; the app no longer keeps product data. Historical result retained.",
+      "TEST-46": "Removed: Commerce owns product fees; the app no longer keeps product data. Historical result retained.",
+      "TEST-47": "Removed: Commerce owns family pricing and product fees; the app no longer keeps product data. Historical result retained.",
+      "TEST-48": "Removed: Commerce owns product fees; the app no longer keeps product data. Historical result retained."
+    },
+    "backend_excluded_assertions": [
+      "cart_message_visible",
+      "mini_cart_message_visible",
+      "equal_price_strikethrough_visible",
+      "custom_fee_row_visible"
+    ],
+    "limitations": [
+      "Native catalog quote prices are fixtures; propagation, waits and actual native repricing are not simulated as passing integration checks.",
+      "TEST-08 refresh-only assertions are excluded with an explicit todo; post-mutation fixture assertions run.",
+      "TEST-46 real storefront fee-row display remains an explicit todo.",
+      "Fixture merchant UI tests do not certify real storefront mini/full-cart rendering or display transport.",
+      "Shipping-TBD display, latency, order persistence and nontrivial family UOM conversion remain outside this suite."
+    ],
+    "live_mutations": false,
+    "manual_results_changed": false
+  },
+  "evidence_source": "tester_reported",
+  "performance_observations": [
+    {
+      "recorded_on": "2026-11-19",
+      "context": "Cart interactions during the coupon-testing sequence; reported with TEST-39 result.",
+      "reported_total_seconds": {"min": 7, "max": 10},
+      "evidence_source": "tester_reported",
+      "independently_measured": false,
+      "status": "follow_up",
+      "description": "Cart sometimes takes 7-10 seconds total. Functional passes do not establish acceptable performance.",
+      "follow_up": "Original uninstrumented report preserved. See the separate instrumented observation for subsequent measurements and deployed optimizations."
+    },
+    {
+      "recorded_on": "2026-11-19",
+      "context": "Isolated assistant-owned guest cart; plan and battery, no coupon or shipping. Manual TEST-45 remains paused.",
+      "evidence_source": "browser_resource_timing_and_native_cart_api",
+      "independently_measured": true,
+      "status": "in_progress",
+      "before": {
+        "add_two_products_native_ms": 5805,
+        "add_through_coupon_controls_ready_ms": 9855,
+        "warm_native_refresh_ms": [1912, 2282],
+        "warm_coupon_status_none_ms": [2676, 2855]
+      },
+      "after_inactive_status_optimization": {
+        "first_status_after_deployment_ms": 3605,
+        "warm_coupon_status_none_ms": [1161, 1352],
+        "native_refresh_ms": 1907,
+        "subsequent_coupon_status_ms": 1531,
+        "refresh_last_matching_request_complete_ms": 3459
+      },
+      "after_inactive_optimization_and_wrapper_update_quantity_updates": [
+        {"plan_quantity": 2, "native_ms": 5655, "coupon_status_ms": 2206, "last_matching_request_complete_ms": 7872, "subtotal_minor": 18497, "discount_minor": 0, "first_after_pricing_deployment": true},
+        {"plan_quantity": 1, "native_ms": 2329, "coupon_status_ms": 1590, "last_matching_request_complete_ms": 3926, "subtotal_minor": 10498, "discount_minor": 0},
+        {"plan_quantity": 2, "native_ms": 2180, "coupon_status_ms": 1276, "last_matching_request_complete_ms": 3467, "subtotal_minor": 18497, "discount_minor": 0},
+        {"plan_quantity": 1, "native_ms": 2094, "coupon_status_ms": 970, "last_matching_request_complete_ms": 3074, "subtotal_minor": 10498, "discount_minor": 0}
+      ],
+      "wrapper_measurement_correction": "These four samples preceded deployment to the actual secured pricing executables. They are not publication-optimization evidence. Resource timings capture completed matching requests, not guaranteed controls-ready or all-requests-complete time.",
+      "verified_deployment": {
+        "shopper-coupons": "0.0.18",
+        "promotion-display": "0.0.14",
+        "__secured_product-add-gate": "0.0.13",
+        "__secured_calculate-item-prices": "0.0.21",
+        "__secured_calculate-custom-fees": "0.0.13",
+        "__secured_calculate-totals": "0.0.34",
+        "executable_hashes_verified": true
+      },
+      "after_verified_deployment_browser_quantity_updates": [
+        {"plan_quantity": 2, "native_ms": 5841, "coupon_status_ms": 2392, "last_captured_matching_request_complete_ms": 8239, "first_after_deployment": true},
+        {"plan_quantity": 1, "native_ms": 2420, "coupon_status_ms": 1203, "last_captured_matching_request_complete_ms": 3630},
+        {"plan_quantity": 2, "native_ms": 2314, "coupon_status_ms": null, "incomplete_status_measurement": true},
+        {"plan_quantity": 1, "native_ms": 2154, "coupon_status_ms": 1148, "last_captured_matching_request_complete_ms": 3308}
+      ],
+      "isolated_active_coupon_run": {
+        "approved_temporary_fixture": true,
+        "discount_scope": "fixed_10_dollars_per_selected_line_not_per_unit",
+        "add_native_ms": 1677,
+        "inactive_status_ms": 799,
+        "apply_ms": 2835,
+        "native_refresh_after_apply_ms": 1307,
+        "active_status_ms": [2686, 3819],
+        "exact_apply_retry_ms": 3620,
+        "active_quantity_two_native_ms": 2485,
+        "status_after_quantity_two_ms": 2553,
+        "active_quantity_one_native_ms": 1927,
+        "status_after_quantity_one_ms": 2287,
+        "remove_ms": 2560,
+        "exact_remove_retry_ms": 2561,
+        "native_refresh_after_remove_ms": 1178,
+        "reapply_ms": 2251,
+        "native_refresh_after_suspension_ms": 1343,
+        "status_after_suspension_ms": 1597,
+        "financial_and_retry_assertions_passed": true,
+        "suspension_released_reservation": true,
+        "temporary_pool_suspended": true,
+        "temporary_promotion_archived": true,
+        "existing_tester_groups_changed": false,
+        "orders_placed": 0
+      },
+      "identity_observer_comparison": {
+        "authorization": "Temporary shared-subscription test; restore original configuration even if checks pass.",
+        "phases": [
+          {"configuration": "both_observers_before", "initial_add_ms": 6031, "quantity_two_ms": 2139, "quantity_one_ms": 1968, "readd_after_empty_ms": 1871},
+          {"configuration": "item_observer_only", "initial_add_ms": 1429, "quantity_two_ms": 1769, "quantity_one_ms": 1540, "readd_after_empty_ms": 1279},
+          {"configuration": "both_observers_restored", "initial_add_ms": 1421, "quantity_two_ms": 2149, "quantity_one_ms": 1814, "readd_after_empty_ms": 2776}
+        ],
+        "all_three_financial_retry_and_identity_lifecycle_runs_passed": true,
+        "surrounding_both_observer_quantity_mean_ms": 2017.5,
+        "item_only_quantity_mean_ms": 1654.5,
+        "observed_quantity_mean_reduction_ms": 363,
+        "original_six_hook_descriptors_restored_and_verified": true,
+        "restored_configuration_passed_live_fixture": true,
+        "observer_permanently_removed": false,
+        "fixtures_suspended_released_and_archived": true,
+        "orders_placed": 0,
+        "limitations": [
+          "Small samples, not percentiles; the restored initial add was also 1421 ms, so the first-add contrast is not evidence that removing the observer eliminates cold/initial delay.",
+          "Active status did not improve consistently.",
+          "Signed-in/merge and configurable-product lifecycles were not covered."
+        ]
+      },
+      "deployed_changes": [
+        "Inactive status verifies native access and current reservation without priced cart, privileged quote, identity write or publication load; active validation is unchanged.",
+        "Pricing publication refresh re-reads the live pointer every five seconds, reusing only unchanged immutable configuration and compilation; expiry, errors and legacy mutable reads remain enforced.",
+        "Full cart loading overlaps identity lookup with connection discovery and skips verified unchanged identity writes.",
+        "Coupon removal omits undefined set values so native MongoDB does not reject a field also present in the unset operator. A regression and native nonmatching/no-upsert probe reproduced the original conflict."
+      ],
+      "validation": {"backend_tests_passed": 800, "typescript_projects_passed": 2, "scoped_action_packaging_passed": true},
+      "limitations": [
+        "Small samples, not production percentiles. Network-completion timelines are not controls-ready measurements or directly comparable with initial add readiness.",
+        "The first request after verified deployment still took 8239 ms through captured matching requests; initial/cold latency is unresolved.",
+        "Browser quantity measurements overlapped isolated fixture configuration publications and are not clean percentile samples; one sample did not capture a completed status request.",
+        "Active-coupon operations and suspension passed live verification, but active status still took 2287-3819 ms. No orders were placed; existing tester coupon groups were not changed."
+      ]
+    }
+  ],
+  "post_deployment_tester_feedback": {
+    "recorded_on": "2026-11-19",
+    "evidence_source": "tester_reported",
+    "description": "Tester reported much better and that the app feels much faster, then requested continuing manual testing.",
+    "independently_measured": false,
+    "latency_targets_verified": false,
+    "manual_testing_initially_resumed_at": "TEST-45",
+    "test_45_result": "covered_no_repeat",
+    "correction": "The subsequent coverage review found integrated fixed-coupon live evidence; the tester explicitly states this scenario was already tested. Do not reissue TEST-45."
+  },
+  "coverage_review": {
+    "recorded_on": "2026-11-19",
+    "reviewed_case_count": 45,
+    "additional_evidence_reviewed": "Isolated live fixed-$10 coupon performance and identity-lifecycle runs.",
+    "manual_repeat_policy": "Compare new proposals by behavior with numbered cases and additional live evidence. Do not reissue passed/covered cases or revive deferred/retired cases without an explicit regression reason.",
+    "test_45_disposition": "covered_no_repeat",
+    "test_45_related_cases": ["TEST-11", "TEST-12", "TEST-36", "TEST-38"],
+    "test_45_integrated_live_coverage": ["apply", "native_fixed_discount", "refresh", "exact_retry", "quantity_change", "remove", "suspension"],
+    "evidence_limit": "Related manual cases cover components; isolated API/native-cart checks cover their integration. No new per-step manual UI result is inferred.",
+    "preserved_exceptions": {
+      "TEST-08": "passed_with_limitations",
+      "TEST-34": "deferred",
+      "TEST-35": "retired",
+      "TEST-38": "partially_confirmed"
+    },
+    "remaining_manual_coverage_candidates": [
+      "Product-family volume pricing: TEST-47 shared-family threshold and fallback passed, with final below-threshold result tester-confirmed. Native shipping 1000 explains the qualifying grand total; storefront shipping-TBD display fix remains deferred. Do not repeat this scenario. Nontrivial UOM conversion remains separate coverage.",
+      "Removing the last eligible item while its coupon is still applied; TEST-39 removes the coupon first and live empty-cart runs followed release.",
+      "Composition of two valid coupons; TEST-41 adds an invalid code.",
+      "Unique/single-use codes and expiry/schedule boundaries; completed-use assertions need separately scoped order/payment testing.",
+      "Hazardous-packaging (TEST-46 partially confirmed: tester reports fee included in total, but separate fee row/message missing) and pallet-fee calculation/persistence."
+    ],
+    "new_cases_executed": false
+  },
+  "management_deployment_verification": {
+    "recorded_on": "2026-11-19",
+    "context": "Tester requested latest deployment after reporting inability to edit/save promotions.",
+    "evidence_source": "runtime_executable_digest_cdn_digest_browser_and_authenticated_management_api",
+    "verified_deployment": {
+      "__secured_promotions-admin": "0.0.47",
+      "shopper-coupons": "0.0.19",
+      "__secured_calculate-totals": "0.0.35",
+      "promotion-display": "0.0.15"
+    },
+    "executable_hashes_verified": true,
+    "parameter_keys_limits_access_annotations_and_auth_sequences_preserved": true,
+    "webhook_subscriptions_changed": false,
+    "deployment_flags_changed": false,
+    "frontend_deployed": true,
+    "frontend_scope": "commerce/backend-ui/2",
+    "frontend_entry_script": "web-src.13d1c967.js",
+    "cdn_html_and_referenced_asset_hashes_verified": true,
+    "fresh_browser_navigation_page_errors": 0,
+    "validation": {
+      "focused_tests_passed": 97,
+      "typescript_projects_passed": 2,
+      "scoped_packaging_passed": true,
+      "live_inactive_draft_created_edited_saved_reloaded_and_archived": true,
+      "existing_rules_and_offers_preserved": true,
+      "orders_placed": 0
+    },
+    "limitations": [
+      "The initial web-only deployment stopped on expired CLI authentication during database provisioning; the scoped merchant-assets deployment succeeded without provisioning the database.",
+      "An ordinary browser reload retained the previous cached script. Cache-busted navigation loaded the verified current script without page errors.",
+      "The live save verification used the public authenticated management API, not the tester's authenticated browser session. The original reported error was not reproduced or attributed.",
+      "The pricing-hook redesign remains unimplemented; performance work and TEST-45 remain paused/in progress as previously recorded."
+    ]
+  },
+  "currency": "USD",
+  "amount_unit": "minor",
+  "amount_scope": "merchandise_excluding_shipping_and_tax",
+  "catalog_price_source": "COMMERCE",
+  "replay_configuration_note": "Historical cases 01-05 ran before the COMMERCE switch. This replay specification standardizes COMMERCE with native catalog disabled for those cases; that replay has not been rerun.",
+  "fixtures": {
+    "plan": {
+      "sku": "connect-max-plan",
+      "regular_unit_minor": 7999,
+      "catalog_unit_minor": 7199
+    },
+    "battery": {
+      "sku": "ExternalBatteryPackforAllSmartPhones",
+      "regular_unit_minor": 2499
+    },
+    "cart_rule": {
+      "historical_name": "TEST-01 Automatic 10 percent",
+      "discount_percent": 10,
+      "eligible_product": "plan",
+      "audience": "Everyone",
+      "automatic": true,
+      "minimum_spend_minor": 0
+    },
+    "catalog_rule": {
+      "historical_name": "TEST-06 Catalog 10 percent",
+      "simple_action": "by_percent",
+      "discount_amount": 10,
+      "historical_website_ids": [1],
+      "customer_group_ids": [0],
+      "sort_order": 10,
+      "stop_rules_processing": 0,
+      "historical_condition": {
+        "aggregator": "all",
+        "match": true,
+        "conditions": [
+          {"attribute_code": "category_ids", "operator": "()", "value": "4"}
+        ]
+      },
+      "portability": "Discover valid tenant scope and condition metadata; verify plan matches and battery does not. Bind returned rule ID."
+    }
+  },
+  "assertion_definitions": {
+    "before_cart_discount_minor": "Merchandise subtotal including native catalog pricing, before custom cart discount.",
+    "cart_discount_minor": "Total custom webhook cart discount; excludes native catalog price savings.",
+    "after_cart_discount_minor": "before_cart_discount_minor minus cart_discount_minor.",
+    "plan_row_minor": "Plan row after native catalog pricing but before custom cart discount.",
+    "battery_row_minor": "Battery row before custom cart discount.",
+    "battery_cart_discount_minor": "Contribution of the fixture custom cart promotion allocated to the battery.",
+    "catalog_savings_minor": "Regular plan row minus catalog-priced plan row; already reflected in subtotal.",
+    "coupon_applied": "The storefront confirms successful application of the fixture coupon and retains it on subsequent cart reads.",
+    "coupon_apply_rejected": "The application attempt returns an explicit cart-eligibility rejection, not a network or configuration failure.",
+    "unissued_coupon_rejected": "A well-formed never-issued code returns an explicit invalid/unavailable-code rejection, not a network, configuration or coupon-count-limit error.",
+    "applied_coupon_count": "Number of coupon codes currently applied to the cart; rejected codes must not be included.",
+    "coupon_group_status": "Management-reported status of the fixture coupon group.",
+    "suspended_coupon_rejected": "The suspended fixture code receives an explicit inactive/unavailable rejection, not a network or configuration failure.",
+    "cart_message_visible": "Applied message for the fixture cart promotion is visible.",
+    "mini_cart_message_visible": "Applied message for the fixture cart promotion is visible in mini cart.",
+    "no_duplicate_discount": "Refresh preserves a single application and the same monetary values.",
+    "equal_price_strikethrough_visible": "Identical regular and final prices are rendered as a struck-through price pair.",
+    "custom_fee_code": "Stable code of the custom fee returned by the native fee collector.",
+    "custom_fee_minor": "Total fixture custom fee in minor units, separate from merchandise, discounts, shipping and tax.",
+    "custom_fee_row_visible": "The storefront separately displays the fixture fee label and amount; an unexplained increase in grand total is not sufficient.",
+    "merchandise_plus_custom_fees_minor": "Merchandise after discounts plus custom fees, excluding shipping and tax.",
+    "no_duplicate_fee": "Refresh retains one application of the same fee rather than adding it again."
+  },
+  "cases": [
+    {
+      "id": "TEST-01",
+      "record_key": "cart-percent-one",
+      "title": "Automatic cart discount on one eligible item",
+      "recorded_result": "passed",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "enabled",
+        "items": {"plan": 1, "battery": 0}
+      },
+      "steps": [
+        {"action": "verify_cart_publication"},
+        {"action": "read_cart_and_mini_cart", "assert": {
+          "plan_row_minor": 7999,
+          "before_cart_discount_minor": 7999,
+          "cart_discount_minor": 800,
+          "after_cart_discount_minor": 7199,
+          "cart_message_visible": true,
+          "mini_cart_message_visible": true
+        }}
+      ],
+      "observed": "Tester confirmed correct discount and message in mini and full cart."
+    },
+    {
+      "id": "TEST-02",
+      "record_key": "cart-percent-quantity",
+      "title": "Quantity recalculation and refresh idempotence",
+      "recorded_result": "passed",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "enabled",
+        "items": {"plan": 1, "battery": 0}
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 2, "assert": {
+          "plan_row_minor": 15998,
+          "before_cart_discount_minor": 15998,
+          "cart_discount_minor": 1600,
+          "after_cart_discount_minor": 14398
+        }},
+        {"action": "refresh_cart", "assert": {
+          "before_cart_discount_minor": 15998,
+          "cart_discount_minor": 1600,
+          "after_cart_discount_minor": 14398,
+          "cart_message_visible": true,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "Tester confirmed quantity recalculation and stable refresh without duplicate discounts or errors."
+    },
+    {
+      "id": "TEST-03",
+      "record_key": "cart-percent-targeting",
+      "title": "Cart discount excludes unrelated product",
+      "recorded_result": "passed",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "enabled",
+        "items": {"plan": 2, "battery": 0}
+      },
+      "steps": [
+        {"action": "add_item", "product": "battery", "quantity": 1, "assert": {
+          "plan_row_minor": 15998,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 1600,
+          "after_cart_discount_minor": 16897,
+          "cart_message_visible": true
+        }}
+      ],
+      "observed": "Tester confirmed discount remained 1600 minor units on plans only; full subtotal was not separately quoted."
+    },
+    {
+      "id": "TEST-04",
+      "record_key": "cart-percent-ineligible",
+      "title": "Removing eligible items removes the discount",
+      "recorded_result": "passed",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "enabled",
+        "items": {"plan": 2, "battery": 1}
+      },
+      "steps": [
+        {"action": "remove_item", "product": "plan", "assert": {
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 2499,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 2499,
+          "cart_message_visible": false
+        }},
+        {"action": "refresh_cart", "assert": {
+          "before_cart_discount_minor": 2499,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 2499,
+          "cart_message_visible": false
+        }}
+      ],
+      "observed": "Tester confirmed discount and applied message disappeared."
+    },
+    {
+      "id": "TEST-05",
+      "record_key": "cart-percent-disable",
+      "title": "Cart promotion enable/disable lifecycle",
+      "recorded_result": "passed",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 2, "battery": 1}
+      },
+      "steps": [
+        {"action": "set_cart_rule_status", "status": "enabled"},
+        {"action": "verify_cart_publication"},
+        {"action": "recalculate_cart", "assert": {
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 1600,
+          "after_cart_discount_minor": 16897,
+          "cart_message_visible": true
+        }},
+        {"action": "set_cart_rule_status", "status": "draft"},
+        {"action": "verify_cart_publication"},
+        {"action": "recalculate_cart", "assert": {
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 18497,
+          "cart_message_visible": false
+        }}
+      ],
+      "observed": "Tester repeated Enabled to Draft with two eligible units and confirmed 1600 discount/message appeared then disappeared. Full subtotals are fixture expectations."
+    },
+    {
+      "id": "TEST-06",
+      "record_key": "native-catalog-percent",
+      "title": "Native catalog pricing without a second cart discount",
+      "recorded_result": "passed",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 2, "battery": 0}
+      },
+      "steps": [
+        {"action": "set_catalog_rule_status", "status": "enabled"},
+        {"action": "wait_for_catalog_sync"},
+        {"action": "recalculate_cart", "assert": {
+          "plan_row_minor": 14398,
+          "catalog_savings_minor": 1600,
+          "before_cart_discount_minor": 14398,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 14398
+        }}
+      ],
+      "observed": "Tester reported regular plan row 15998, final row 14398 and subtotal 14398.",
+      "exclusions": ["PDP price consistency", "Named catalog messaging"]
+    },
+    {
+      "id": "TEST-07",
+      "record_key": "native-catalog-targeting",
+      "title": "Native catalog rule excludes unrelated product",
+      "recorded_result": "passed",
+      "setup": {
+        "catalog_rule": "enabled",
+        "cart_rule": "draft",
+        "items": {"plan": 2, "battery": 0}
+      },
+      "steps": [
+        {"action": "add_item", "product": "battery", "quantity": 1, "assert": {
+          "plan_row_minor": 14398,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "catalog_savings_minor": 1600,
+          "before_cart_discount_minor": 16897,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 16897
+        }}
+      ],
+      "observed": "Tester confirmed battery 2499 with no discount, unchanged plan pricing and subtotal 16897."
+    },
+    {
+      "id": "TEST-08",
+      "record_key": "native-catalog-disable",
+      "title": "Native catalog disable lifecycle",
+      "recorded_result": "passed_with_limitations",
+      "setup": {
+        "catalog_rule": "enabled",
+        "cart_rule": "draft",
+        "items": {"plan": 2, "battery": 1}
+      },
+      "steps": [
+        {"action": "set_catalog_rule_status", "status": "disabled"},
+        {"action": "refresh_cart", "record": "refresh_only_before_mutation", "assert": {
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 18497
+        }},
+        {"action": "wait_and_refresh_cart", "diagnostic_wait_seconds": 60, "record": "refresh_only_after_wait", "assert": {
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 18497
+        }},
+        {"action": "set_quantity", "product": "plan", "quantity": 3, "assert": {
+          "plan_row_minor": 23997,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 26496,
+          "equal_price_strikethrough_visible": false
+        }},
+        {"action": "set_quantity", "product": "plan", "quantity": 2, "assert": {
+          "plan_row_minor": 15998,
+          "battery_row_minor": 2499,
+          "catalog_savings_minor": 0,
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 18497,
+          "equal_price_strikethrough_visible": false
+        }}
+      ],
+      "observed": "Refresh retained 16897, even after the additional wait. Quantity 3 repriced to 26496 but showed identical struck-through/final prices. Quantity 2 restored 18497 and removed duplicate strikethrough.",
+      "limitations": [
+        "Refresh-only expected values did not pass; do not conceal this with an automatic quantity mutation.",
+        "Pricing passed after explicit cart mutations.",
+        "Intermediate equal-price strikethrough assertion did not pass; symptom resolved on subsequent quantity update.",
+        "The diagnostic wait is not a guaranteed native propagation SLA."
+      ]
+    },
+    {
+      "id": "TEST-09",
+      "record_key": "native-catalog-cart-stacking",
+      "title": "Intentional catalog plus cart discount stacking",
+      "recorded_result": "passed",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 2, "battery": 1}
+      },
+      "steps": [
+        {"action": "set_catalog_rule_status", "status": "enabled"},
+        {"action": "wait_for_catalog_sync"},
+        {"action": "recalculate_cart", "assert": {
+          "plan_row_minor": 14398,
+          "battery_row_minor": 2499,
+          "catalog_savings_minor": 1600,
+          "before_cart_discount_minor": 16897,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 16897
+        }},
+        {"action": "set_cart_rule_status", "status": "enabled"},
+        {"action": "verify_cart_publication"},
+        {"action": "recalculate_cart", "assert": {
+          "plan_row_minor": 14398,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "catalog_savings_minor": 1600,
+          "before_cart_discount_minor": 16897,
+          "cart_discount_minor": 1440,
+          "after_cart_discount_minor": 15457
+        }}
+      ],
+      "observed": "Tester confirmed catalog-only baseline, then all stacking amounts."
+    },
+    {
+      "id": "TEST-10",
+      "record_key": "native-catalog-cart-disable",
+      "title": "Disabling cart discount preserves catalog pricing",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "enabled",
+        "cart_rule": "enabled",
+        "items": {"plan": 2, "battery": 1}
+      },
+      "steps": [
+        {"action": "set_cart_rule_status", "status": "draft"},
+        {"action": "verify_cart_publication"},
+        {"action": "recalculate_cart", "assert": {
+          "plan_row_minor": 14398,
+          "battery_row_minor": 2499,
+          "catalog_savings_minor": 1600,
+          "before_cart_discount_minor": 16897,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 16897
+        }}
+      ],
+      "observed": "On 2026-11-19 tester confirmed both rules Enabled and correct baseline quantities/amounts. After instructions to set only the cart rule to Draft, save/publish and refresh without quantity changes, tester reported works, confirming discount 0, plan row 14398, battery 2499 and merchandise subtotal 16897. No independent cart API read."
+    },
+    {
+      "id": "TEST-11",
+      "record_key": "cart-fixed-baseline",
+      "title": "Automatic fixed-amount cart discount",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 2, "battery": 1}
+      },
+      "additional_fixtures": {
+        "fixed_cart_rule": {
+          "historical_name": "TEST-11 Automatic 10 dollars",
+          "kind": "FIXED",
+          "value_minor": 1000,
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 0
+        }
+      },
+      "steps": [
+        {"action": "create_fixed_cart_rule", "fixture": "fixed_cart_rule", "status": "enabled"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 15998,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 1000,
+          "after_cart_discount_minor": 17497
+        }}
+      ],
+      "observed": "Tester confirmed regular-price baseline with prior test rules inactive, then reported works as expected for a 1000 total discount and 17497 after-discount merchandise subtotal. No independent cart API read."
+    },
+    {
+      "id": "TEST-12",
+      "record_key": "cart-fixed-quantity",
+      "title": "Fixed discount quantity and refresh idempotence",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 2, "battery": 1}
+      },
+      "additional_fixtures": {
+        "fixed_cart_rule": {
+          "historical_name": "TEST-11 Automatic 10 dollars",
+          "kind": "FIXED",
+          "value_minor": 1000,
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 0,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 3, "assert": {
+          "plan_row_minor": 23997,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 1000,
+          "after_cart_discount_minor": 25496
+        }},
+        {"action": "refresh_cart", "assert": {
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 1000,
+          "after_cart_discount_minor": 25496,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "Tester reported works as expected for three plans and one battery, 1000 fixed discount and 25496 after-discount merchandise subtotal, stable after refresh. No independent cart API read."
+    },
+    {
+      "id": "TEST-13",
+      "record_key": "cart-fixed-minimum-below",
+      "title": "Fixed discount below minimum spend",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 3, "battery": 1}
+      },
+      "additional_fixtures": {
+        "fixed_cart_rule": {
+          "historical_name": "TEST-11 Automatic 10 dollars",
+          "kind": "FIXED",
+          "value_minor": 1000,
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 0,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_minimum_spend", "fixture": "fixed_cart_rule", "minimum_spend_minor": 30000},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 23997,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 26496
+        }}
+      ],
+      "observed": "Tester reported numbers look correct, no discount with minimum 30000 and merchandise subtotal 26496. No independent cart API read."
+    },
+    {
+      "id": "TEST-14",
+      "record_key": "cart-fixed-minimum-exact",
+      "title": "Fixed discount at exact minimum spend",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 3, "battery": 1}
+      },
+      "additional_fixtures": {
+        "fixed_cart_rule": {
+          "historical_name": "TEST-11 Automatic 10 dollars",
+          "kind": "FIXED",
+          "value_minor": 1000,
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 30000,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_minimum_spend", "fixture": "fixed_cart_rule", "minimum_spend_minor": 26496},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 23997,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 1000,
+          "after_cart_discount_minor": 25496
+        }}
+      ],
+      "observed": "Tester reported 10 dollar discount appears and subtotal is correct when minimum equals merchandise subtotal 26496; expected after-discount subtotal 25496. No independent cart API read."
+    },
+    {
+      "id": "TEST-15",
+      "record_key": "cart-fixed-minimum-cent-below",
+      "title": "Fixed discount one cent below minimum spend",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 3, "battery": 1}
+      },
+      "additional_fixtures": {
+        "fixed_cart_rule": {
+          "historical_name": "TEST-11 Automatic 10 dollars",
+          "kind": "FIXED",
+          "value_minor": 1000,
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 26496,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_minimum_spend", "fixture": "fixed_cart_rule", "minimum_spend_minor": 26497},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 23997,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 26496
+        }}
+      ],
+      "observed": "Tester reported discount disappears and numbers look correct with minimum 26497 and merchandise subtotal 26496. No independent cart API read."
+    },
+    {
+      "id": "TEST-16",
+      "record_key": "cart-fixed-cap",
+      "title": "Fixed discount capped at merchandise value",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 3, "battery": 1}
+      },
+      "additional_fixtures": {
+        "fixed_cart_rule": {
+          "historical_name": "TEST-11 Automatic 10 dollars",
+          "kind": "FIXED",
+          "value_minor": 1000,
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 26497,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_minimum_spend", "fixture": "fixed_cart_rule", "minimum_spend_minor": 0},
+        {"action": "set_fixed_discount", "fixture": "fixed_cart_rule", "value_minor": 30000},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 23997,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 26496,
+          "after_cart_discount_minor": 0
+        }}
+      ],
+      "observed": "Tester reported 26496 discount and zero merchandise subtotal. No independent cart API read; no order placement requested."
+    },
+    {
+      "id": "TEST-17",
+      "record_key": "cart-milestone-first-tier",
+      "title": "Spend-tier discount selects first qualifying tier",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 3, "battery": 1}
+      },
+      "additional_fixtures": {
+        "fixed_cart_rule": {
+          "historical_name": "TEST-11 Automatic 10 dollars",
+          "kind": "FIXED",
+          "value_minor": 30000,
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 0,
+          "status": "enabled"
+        },
+        "milestone_cart_rule": {
+          "historical_name": "TEST-17 Spend tiers",
+          "kind": "MILESTONE",
+          "tiers": [
+            {"threshold_minor": 20000, "discount_minor": 1000},
+            {"threshold_minor": 30000, "discount_minor": 2500}
+          ],
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 0
+        }
+      },
+      "steps": [
+        {"action": "set_cart_rule_status", "fixture": "fixed_cart_rule", "status": "draft"},
+        {"action": "create_milestone_cart_rule", "fixture": "milestone_cart_rule", "status": "enabled"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 23997,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 1000,
+          "after_cart_discount_minor": 25496
+        }}
+      ],
+      "observed": "Tester reported looks correct for the first qualifying tier at merchandise 26496, discount 1000 and after-discount subtotal 25496. No independent cart API read."
+    },
+    {
+      "id": "TEST-18",
+      "record_key": "cart-milestone-higher-tier",
+      "title": "Highest qualifying spend tier replaces lower tier",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 3, "battery": 1}
+      },
+      "additional_fixtures": {
+        "milestone_cart_rule": {
+          "historical_name": "TEST-17 Spend tiers",
+          "kind": "MILESTONE",
+          "tiers": [
+            {"threshold_minor": 20000, "discount_minor": 1000},
+            {"threshold_minor": 30000, "discount_minor": 2500}
+          ],
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 0,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 4, "assert": {
+          "plan_row_minor": 31996,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 34495,
+          "cart_discount_minor": 2500,
+          "after_cart_discount_minor": 31995
+        }},
+        {"action": "refresh_cart", "assert": {
+          "before_cart_discount_minor": 34495,
+          "cart_discount_minor": 2500,
+          "after_cart_discount_minor": 31995,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "Tester reported looks correct for four plans and one battery, highest-tier discount 2500 not combined 3500, after-discount subtotal 31995 including refresh. No independent cart API read."
+    },
+    {
+      "id": "TEST-19",
+      "record_key": "cart-milestone-below-tiers",
+      "title": "Dropping below all spend tiers removes discount",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 4, "battery": 1}
+      },
+      "additional_fixtures": {
+        "milestone_cart_rule": {
+          "historical_name": "TEST-17 Spend tiers",
+          "kind": "MILESTONE",
+          "tiers": [
+            {"threshold_minor": 20000, "discount_minor": 1000},
+            {"threshold_minor": 30000, "discount_minor": 2500}
+          ],
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 0,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 2, "assert": {
+          "plan_row_minor": 15998,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 18497
+        }},
+        {"action": "refresh_cart", "assert": {
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 18497
+        }}
+      ],
+      "observed": "Tester reported looks correct for two plans and one battery, no spend-tier discount and merchandise subtotal 18497 including refresh. No independent cart API read."
+    },
+    {
+      "id": "TEST-20",
+      "record_key": "cart-bogo-below-bundle",
+      "title": "BOGO below required eligible bundle quantity",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 2, "battery": 1}
+      },
+      "additional_fixtures": {
+        "milestone_cart_rule": {
+          "historical_name": "TEST-17 Spend tiers",
+          "kind": "MILESTONE",
+          "tiers": [
+            {"threshold_minor": 20000, "discount_minor": 1000},
+            {"threshold_minor": 30000, "discount_minor": 2500}
+          ],
+          "products": "all",
+          "audience": "Everyone",
+          "automatic": true,
+          "minimum_spend_minor": 0,
+          "status": "enabled"
+        },
+        "bogo_offer": {
+          "historical_name": "TEST-20 Buy 2 get 1 plan",
+          "type": "BOGO",
+          "buy": 2,
+          "free": 1,
+          "eligible_product": "plan",
+          "automatic": true
+        }
+      },
+      "steps": [
+        {"action": "set_cart_rule_status", "fixture": "milestone_cart_rule", "status": "draft"},
+        {"action": "create_bogo_offer", "fixture": "bogo_offer", "status": "enabled"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 15998,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 18497
+        }}
+      ],
+      "observed": "Tester reported looks correct with two eligible plans plus one battery: no discount, subtotal 18497. No independent cart API read."
+    },
+    {
+      "id": "TEST-21",
+      "record_key": "cart-bogo-one-bundle",
+      "title": "BOGO one complete bundle and refresh idempotence",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 2, "battery": 1}
+      },
+      "additional_fixtures": {
+        "bogo_offer": {
+          "historical_name": "TEST-20 Buy 2 get 1 plan",
+          "type": "BOGO",
+          "buy": 2,
+          "free": 1,
+          "eligible_product": "plan",
+          "automatic": true,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 3, "assert": {
+          "plan_row_minor": 23997,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 7999,
+          "after_cart_discount_minor": 18497
+        }},
+        {"action": "refresh_cart", "assert": {
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 7999,
+          "after_cart_discount_minor": 18497,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "Tester reported looks correct with three plans and one battery: one free-plan discount 7999, after-discount subtotal 18497 including refresh. No independent cart API read."
+    },
+    {
+      "id": "TEST-22",
+      "record_key": "cart-bogo-remainder",
+      "title": "Incomplete second BOGO bundle stays paid",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 3, "battery": 1}
+      },
+      "additional_fixtures": {
+        "bogo_offer": {
+          "historical_name": "TEST-20 Buy 2 get 1 plan",
+          "type": "BOGO",
+          "buy": 2,
+          "free": 1,
+          "eligible_product": "plan",
+          "automatic": true,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 4, "assert": {
+          "plan_row_minor": 31996,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 34495,
+          "cart_discount_minor": 7999,
+          "after_cart_discount_minor": 26496
+        }}
+      ],
+      "observed": "Tester reported looks correct with four plans and one battery, one free-plan discount 7999 and after-discount subtotal 26496. No independent cart API read."
+    },
+    {
+      "id": "TEST-23",
+      "record_key": "cart-bogo-two-bundles",
+      "title": "Repeated complete BOGO bundles",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 4, "battery": 1}
+      },
+      "additional_fixtures": {
+        "bogo_offer": {
+          "historical_name": "TEST-20 Buy 2 get 1 plan",
+          "type": "BOGO",
+          "buy": 2,
+          "free": 1,
+          "eligible_product": "plan",
+          "automatic": true,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 6, "assert": {
+          "plan_row_minor": 47994,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 50493,
+          "cart_discount_minor": 15998,
+          "after_cart_discount_minor": 34495
+        }},
+        {"action": "refresh_cart", "assert": {
+          "before_cart_discount_minor": 50493,
+          "cart_discount_minor": 15998,
+          "after_cart_discount_minor": 34495,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "Tester reported looks correct with six plans and one battery, two free-plan discount 15998 and after-discount subtotal 34495 including refresh. No independent cart API read."
+    },
+    {
+      "id": "TEST-24",
+      "record_key": "cart-bogo-percent-stacking",
+      "title": "Percentage discount applies only to paid BOGO remainder",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 6, "battery": 1}
+      },
+      "additional_fixtures": {
+        "bogo_offer": {
+          "historical_name": "TEST-20 Buy 2 get 1 plan",
+          "type": "BOGO",
+          "buy": 2,
+          "free": 1,
+          "eligible_product": "plan",
+          "automatic": true,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_cart_rule_status", "status": "enabled"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 47994,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 50493,
+          "cart_discount_minor": 19198,
+          "after_cart_discount_minor": 31295
+        }}
+      ],
+      "observed": "Tester reported looks correct for BOGO 15998 plus percentage 3200 on paid plan basis 31996, combined 19198 and after-discount subtotal 31295. Battery undiscounted. No independent cart API read."
+    },
+    {
+      "id": "TEST-25",
+      "record_key": "cart-bogo-disable-preserves-percent",
+      "title": "Disabling BOGO retains independent percentage discount",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "enabled",
+        "items": {"plan": 6, "battery": 1}
+      },
+      "additional_fixtures": {
+        "bogo_offer": {
+          "historical_name": "TEST-20 Buy 2 get 1 plan",
+          "type": "BOGO",
+          "buy": 2,
+          "free": 1,
+          "eligible_product": "plan",
+          "automatic": true,
+          "status": "enabled"
+        }
+      },
+      "steps": [
+        {"action": "set_offer_status", "fixture": "bogo_offer", "status": "draft"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 47994,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 50493,
+          "cart_discount_minor": 4799,
+          "after_cart_discount_minor": 45694
+        }}
+      ],
+      "observed": "Tester reported looks correct after disabling only BOGO, plan-only percentage discount 4799 and after-discount subtotal 45694. No independent cart API read."
+    },
+    {
+      "id": "TEST-26",
+      "record_key": "uom-tier-highest",
+      "title": "Highest qualifying UOM quantity tier",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "observed_presentation": "line_discount",
+      "replay_requires": {"unit_pricing_mode": "LINE_DISCOUNT"},
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "enabled",
+        "items": {"plan": 6, "battery": 1}
+      },
+      "additional_fixtures": {
+        "uom_tier_offer": {
+          "historical_name": "TEST-26 Plan quantity tiers",
+          "type": "UOM_TIER",
+          "eligible_product": "plan",
+          "tiers": [
+            {"minimum_units": 2, "unit_price_minor": 7000},
+            {"minimum_units": 5, "unit_price_minor": 6000}
+          ]
+        }
+      },
+      "steps": [
+        {"action": "set_cart_rule_status", "status": "draft"},
+        {"action": "create_uom_tier_offer", "fixture": "uom_tier_offer", "status": "enabled"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 47994,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 50493,
+          "cart_discount_minor": 11994,
+          "after_cart_discount_minor": 38499
+        }}
+      ],
+      "observed": "Tester specified unit 7999, plan row 47994, tier discount 11994, effective plan line 36000; battery undiscounted, subtotal 50493, total discount 11994, estimated total 38499. Observed line-discount presentation; configured mode not independently read. NATIVE_PRICE mode is not certified by this case."
+    },
+    {
+      "id": "TEST-27",
+      "record_key": "uom-tier-lower",
+      "title": "Dropping quantity selects lower UOM tier",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "observed_presentation": "line_discount",
+      "replay_requires": {"unit_pricing_mode": "LINE_DISCOUNT"},
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 6, "battery": 1}
+      },
+      "additional_fixtures": {
+        "uom_tier_offer": {
+          "historical_name": "TEST-26 Plan quantity tiers",
+          "type": "UOM_TIER",
+          "eligible_product": "plan",
+          "status": "enabled",
+          "tiers": [
+            {"minimum_units": 2, "unit_price_minor": 7000},
+            {"minimum_units": 5, "unit_price_minor": 6000}
+          ]
+        }
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 3, "assert": {
+          "plan_row_minor": 23997,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 26496,
+          "cart_discount_minor": 2997,
+          "after_cart_discount_minor": 23499
+        }}
+      ],
+      "observed": "Tester reported looks correct for three plans and one battery, tier discount 2997, effective plan line 21000 and after-discount merchandise subtotal 23499. No independent cart API read."
+    },
+    {
+      "id": "TEST-28",
+      "record_key": "uom-tier-below",
+      "title": "Below all quantity tiers restores regular pricing",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "observed_presentation": "line_discount",
+      "replay_requires": {"unit_pricing_mode": "LINE_DISCOUNT"},
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 3, "battery": 1}
+      },
+      "additional_fixtures": {
+        "uom_tier_offer": {
+          "historical_name": "TEST-26 Plan quantity tiers",
+          "type": "UOM_TIER",
+          "eligible_product": "plan",
+          "status": "enabled",
+          "tiers": [
+            {"minimum_units": 2, "unit_price_minor": 7000},
+            {"minimum_units": 5, "unit_price_minor": 6000}
+          ]
+        }
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 1, "assert": {
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498
+        }},
+        {"action": "refresh_cart", "assert": {
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498
+        }}
+      ],
+      "observed": "Tester reported looks correct for one plan and one battery: no tier discount and merchandise subtotal 10498 including refresh. No independent cart API read."
+    },
+    {
+      "id": "TEST-29",
+      "record_key": "uom-tier-exact-first",
+      "title": "Exact first quantity threshold qualifies",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "observed_presentation": "line_discount",
+      "replay_requires": {"unit_pricing_mode": "LINE_DISCOUNT"},
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 1, "battery": 1}
+      },
+      "additional_fixtures": {
+        "uom_tier_offer": {
+          "historical_name": "TEST-26 Plan quantity tiers",
+          "type": "UOM_TIER",
+          "eligible_product": "plan",
+          "status": "enabled",
+          "tiers": [
+            {"minimum_units": 2, "unit_price_minor": 7000},
+            {"minimum_units": 5, "unit_price_minor": 6000}
+          ]
+        }
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 2, "assert": {
+          "plan_row_minor": 15998,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 18497,
+          "cart_discount_minor": 1998,
+          "after_cart_discount_minor": 16499
+        }}
+      ],
+      "observed": "Tester reported looks correct for exactly two plans and one battery, tier saving 1998, effective plan line 14000 and after-discount merchandise subtotal 16499. No independent cart API read."
+    },
+    {
+      "id": "TEST-30",
+      "record_key": "uom-tier-exact-higher",
+      "title": "Exact higher quantity threshold qualifies",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "observed_presentation": "line_discount",
+      "replay_requires": {"unit_pricing_mode": "LINE_DISCOUNT"},
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 2, "battery": 1}
+      },
+      "additional_fixtures": {
+        "uom_tier_offer": {
+          "historical_name": "TEST-26 Plan quantity tiers",
+          "type": "UOM_TIER",
+          "eligible_product": "plan",
+          "status": "enabled",
+          "tiers": [
+            {"minimum_units": 2, "unit_price_minor": 7000},
+            {"minimum_units": 5, "unit_price_minor": 6000}
+          ]
+        }
+      },
+      "steps": [
+        {"action": "set_quantity", "product": "plan", "quantity": 5, "assert": {
+          "plan_row_minor": 39995,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 42494,
+          "cart_discount_minor": 9995,
+          "after_cart_discount_minor": 32499
+        }}
+      ],
+      "observed": "Tester reported looks correct for exactly five plans and one battery, tier saving 9995, effective plan line 30000 and after-discount merchandise subtotal 32499. No independent cart API read."
+    },
+    {
+      "id": "TEST-31",
+      "record_key": "uom-tier-percent-stacking",
+      "title": "Percentage discount follows quantity-tier savings",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "observed_presentation": "line_discount",
+      "replay_requires": {"unit_pricing_mode": "LINE_DISCOUNT"},
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "draft",
+        "items": {"plan": 5, "battery": 1}
+      },
+      "additional_fixtures": {
+        "uom_tier_offer": {
+          "historical_name": "TEST-26 Plan quantity tiers",
+          "type": "UOM_TIER",
+          "eligible_product": "plan",
+          "status": "enabled",
+          "tiers": [
+            {"minimum_units": 2, "unit_price_minor": 7000},
+            {"minimum_units": 5, "unit_price_minor": 6000}
+          ]
+        }
+      },
+      "steps": [
+        {"action": "set_cart_rule_status", "status": "enabled"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 39995,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 42494,
+          "cart_discount_minor": 12995,
+          "after_cart_discount_minor": 29499
+        }}
+      ],
+      "observed": "Tester reported looks correct for tier saving 9995 plus percentage 3000 on effective plan basis 30000, combined12995 and after-discount merchandise29499. Battery undiscounted. No independent cart API read."
+    },
+    {
+      "id": "TEST-32",
+      "record_key": "uom-tier-disable-preserves-percent",
+      "replay_requires": {"unit_pricing_mode": "LINE_DISCOUNT"},
+      "title": "Disabling quantity tiers retains percentage discount",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "enabled",
+        "items": {"plan": 5, "battery": 1}
+      },
+      "additional_fixtures": {
+        "uom_tier_offer": {
+          "historical_name": "TEST-26 Plan quantity tiers",
+          "type": "UOM_TIER",
+          "eligible_product": "plan",
+          "status": "enabled",
+          "tiers": [
+            {"minimum_units": 2, "unit_price_minor": 7000},
+            {"minimum_units": 5, "unit_price_minor": 6000}
+          ]
+        }
+      },
+      "steps": [
+        {"action": "set_offer_status", "fixture": "uom_tier_offer", "status": "draft"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 39995,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 42494,
+          "cart_discount_minor": 4000,
+          "after_cart_discount_minor": 38494
+        }}
+      ],
+      "observed": "Tester reported looks correct after disabling only UOM tiers, percentage discount 4000 on original plan row39995 and after-discount merchandise38494. Battery undiscounted. No independent cart API read."
+    },
+    {
+      "id": "TEST-33",
+      "record_key": "native-catalog-fixed",
+      "title": "Native catalog fixed discount per unit",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_rule": "disabled",
+        "cart_rule": "enabled",
+        "items": {"plan": 5, "battery": 1}
+      },
+      "additional_fixtures": {
+        "fixed_catalog_rule": {
+          "historical_name": "TEST-33 Catalog 10 dollars off",
+          "simple_action": "by_fixed",
+          "discount_amount": 10,
+          "customer_group_ids": [0],
+          "sort_order": 10,
+          "condition": {
+            "aggregator": "all",
+            "match": true,
+            "conditions": [
+              {"attribute_code": "category_ids", "operator": "()", "value": "4"}
+            ]
+          }
+        }
+      },
+      "steps": [
+        {"action": "set_cart_rule_status", "status": "draft"},
+        {"action": "verify_cart_publication"},
+        {"action": "create_catalog_rule", "fixture": "fixed_catalog_rule", "status": "disabled"},
+        {"action": "set_catalog_rule_status", "fixture": "fixed_catalog_rule", "status": "enabled"},
+        {"action": "wait_for_catalog_sync"},
+        {"action": "recalculate_cart", "assert": {
+          "plan_row_minor": 34995,
+          "battery_row_minor": 2499,
+          "catalog_savings_minor": 5000,
+          "before_cart_discount_minor": 37494,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 37494
+        }}
+      ],
+      "observed": "Tester reported looks great for expected amounts and cart working right away; product-page discount took time to appear. User-reported, no independent cart read. PDP timing is informational, not an acceptance assertion."
+    },
+    {
+      "id": "TEST-34",
+      "record_key": "native-catalog-set-fixed",
+      "title": "Native catalog fixed final unit price",
+      "recorded_result": "deferred",
+      "recorded_on": "2026-11-19",
+      "requirements": [
+        "Establish isolated, verified product targeting before defining runnable actions.",
+        "Do not reuse category 4 as a uniform-50-dollar fixture; it contains products below 50 dollars and unrelated products.",
+        "Define explicit lower-priced-product behavior without assuming all matches become 50 dollars.",
+        "Do not assume native SKU targeting is supported."
+      ],
+      "steps": [],
+      "observed": "Tester rejected broad fixture, confirmed rule not created, and chose to defer instead of creating a dedicated test category. No execution result or cleanup."
+    },
+    {
+      "id": "TEST-35",
+      "record_key": "native-catalog-set-percent",
+      "title": "Native catalog final price as percentage of regular price",
+      "recorded_result": "retired",
+      "recorded_on": "2026-11-19",
+      "retirement_reason": "Tester requested retirement: to_percent 25 duplicates 75 percent off and the authoring distinction is confusing. App-option removal is planned separately, not implemented by this record.",
+      "steps": [],
+      "observed": "No confirmed execution result. Tester reports no enabled rule using this action; creation and prior execution were not confirmed."
+    },
+    {
+      "id": "TEST-36",
+      "record_key": "coupon-shared-percent",
+      "title": "Shared coupon gates a plan-only percentage discount",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "automatic_custom_test_promotions": "draft",
+        "applied_coupons": [],
+        "items": {"plan": 5, "battery": 1}
+      },
+      "requirements": [
+        "Confirm coupon checkout is READY or SANDBOX_READY and the storefront exposes coupon entry before creating codes; otherwise record blocked.",
+        "Do not change deployment flags or substitute an automatic promotion to bypass unavailable coupon checkout.",
+        "Verify regular plan unit 7999 and battery unit 2499 after native sync. Record stale refresh pricing before a six-then-five plan quantity mutation if needed.",
+        "Use valid current dates, Everyone audience and no minimum spend.",
+        "Use a new run-specific shared code held privately by the tester; never commit plaintext coupon codes.",
+        "Inspect and reuse an existing run-owned TEST-36 setup after an interrupted attempt; do not create duplicates.",
+        "No order placement or completed-order usage assertion is part of this case."
+      ],
+      "additional_fixtures": {
+        "coupon_promotion": {
+          "historical_name": "TEST-36 Coupon 10 percent",
+          "requires_redemption": true,
+          "discount_percent": 10,
+          "eligible_product": "plan",
+          "audience": "Everyone",
+          "minimum_spend_minor": 0,
+          "coupon_type": "SHARED",
+          "maximum_uses": 10,
+          "code_source": "private_run_input"
+        }
+      },
+      "steps": [
+        {"action": "verify_coupon_checkout_and_storefront_controls"},
+        {"action": "create_or_verify_coupon_promotion_and_activate_group", "fixture": "coupon_promotion"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 39995,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 42494,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 42494
+        }},
+        {"action": "apply_coupon", "fixture": "coupon_promotion", "assert": {
+          "coupon_applied": true,
+          "plan_row_minor": 39995,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 42494,
+          "cart_discount_minor": 4000,
+          "after_cart_discount_minor": 38494
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": true,
+          "plan_row_minor": 39995,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 42494,
+          "cart_discount_minor": 4000,
+          "after_cart_discount_minor": 38494,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "On 2026-11-19 tester reported works for the proposed case. Tester-reported pass; no independent cart read or per-step evidence."
+    },
+    {
+      "id": "TEST-37",
+      "record_key": "coupon-remove",
+      "title": "Removing a coupon removes its discount",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "continue_from": "TEST-36",
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "automatic_custom_test_promotions": "draft",
+        "applied_coupon_fixture": "TEST-36.coupon_promotion",
+        "items": {"plan": 5, "battery": 1}
+      },
+      "requirements": [
+        "Start with the TEST-36 shared coupon applied and after-discount merchandise 38494.",
+        "Keep the coupon group enabled and dates valid; do not disable its promotion or change quantities to force recalculation.",
+        "Reuse the same guest cart. No order placement or usage-restoration assertion."
+      ],
+      "steps": [
+        {"action": "remove_coupon", "fixture": "TEST-36.coupon_promotion", "assert": {
+          "coupon_applied": false,
+          "plan_row_minor": 39995,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 42494,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 42494,
+          "cart_message_visible": false
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": false,
+          "plan_row_minor": 39995,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 42494,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 42494,
+          "cart_message_visible": false
+        }}
+      ],
+      "observed": "On 2026-11-19 tester reported works for the proposed case. Tester-reported pass; no independent cart read or per-step evidence."
+    },
+    {
+      "id": "TEST-38",
+      "record_key": "coupon-reapply",
+      "title": "Reapplying the same coupon after removal",
+      "recorded_result": "partially_confirmed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "continue_from": "TEST-37",
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "automatic_custom_test_promotions": "draft",
+        "applied_coupons": [],
+        "items": {"plan": 5, "battery": 1}
+      },
+      "requirements": [
+        "Start in the same guest cart after TEST-37 with no applied coupon and merchandise 42494.",
+        "Reuse the exact same shared code from TEST-36 held privately by the tester; do not create a replacement code or group.",
+        "Keep the original group enabled and dates valid; do not enable automatic promotions or change quantities.",
+        "No order placement, exact reservation-count assertion or completed-redemption assertion."
+      ],
+      "steps": [
+        {"action": "apply_coupon", "fixture": "TEST-36.coupon_promotion", "assert": {
+          "coupon_applied": true,
+          "plan_row_minor": 39995,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 42494,
+          "cart_discount_minor": 4000,
+          "after_cart_discount_minor": 38494,
+          "no_duplicate_discount": true
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": true,
+          "plan_row_minor": 39995,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 42494,
+          "cart_discount_minor": 4000,
+          "after_cart_discount_minor": 38494,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "Tester confirmed no duplicate discount and noted missing already-applied feedback on repeat submission. Tester considers this non-blocking; no fix requested. Exact amounts and refresh were not separately confirmed, so not every step is recorded as passed.",
+      "ux_observations": [
+        {
+          "description": "Repeat submission of an already-applied coupon does not display an already-applied message.",
+          "blocking": false,
+          "fix_requested": false,
+          "evidence_source": "tester_reported"
+        }
+      ]
+    },
+    {
+      "id": "TEST-39",
+      "record_key": "coupon-ineligible-product",
+      "title": "Plan-only coupon rejects a battery-only cart",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "continue_from": "TEST-38",
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "automatic_custom_test_promotions": "draft",
+        "coupon_fixture": "TEST-36.coupon_promotion"
+      },
+      "requirements": [
+        "Keep the original plan-only shared-code group enabled and within its valid dates.",
+        "Remove the applied coupon before removing all plans; leave exactly one battery.",
+        "Use the same code, held privately; do not modify product eligibility or disable its group.",
+        "A network or configuration error is not evidence of cart-eligibility rejection.",
+        "Do not place an order."
+      ],
+      "steps": [
+        {"action": "remove_coupon", "fixture": "TEST-36.coupon_promotion"},
+        {"action": "remove_product", "product": "plan", "assert": {
+          "coupon_applied": false,
+          "plan_row_minor": 0,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 2499,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 2499
+        }},
+        {"action": "apply_coupon_expect_rejection", "fixture": "TEST-36.coupon_promotion", "assert": {
+          "coupon_apply_rejected": true,
+          "coupon_applied": false,
+          "plan_row_minor": 0,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 2499,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 2499,
+          "cart_message_visible": false
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": false,
+          "plan_row_minor": 0,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 2499,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 2499,
+          "cart_message_visible": false
+        }}
+      ],
+      "observed": "On 2026-11-19 tester reported works for the proposed case. Tester-reported pass; no independent cart read or per-step evidence. Separately reported cart sometimes taking 7-10 seconds total; recorded as a performance follow-up, not a diagnosed cause."
+    },
+    {
+      "id": "TEST-40",
+      "record_key": "coupon-eligibility-recovery",
+      "title": "Coupon becomes eligible after adding a matching product",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "continue_from": "TEST-39",
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "automatic_custom_test_promotions": "draft",
+        "applied_coupons": [],
+        "items": {"plan": 0, "battery": 1},
+        "coupon_fixture": "TEST-36.coupon_promotion"
+      },
+      "requirements": [
+        "Keep the original shared-code group enabled and within valid dates.",
+        "Reuse the exact same code rejected in TEST-39, held privately; do not generate replacements or edit eligibility.",
+        "Adding an eligible product must not silently apply the previously rejected code.",
+        "No order placement or completed-usage assertion."
+      ],
+      "steps": [
+        {"action": "add_product", "product": "plan", "quantity": 1, "assert": {
+          "coupon_applied": false,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498
+        }},
+        {"action": "apply_coupon", "fixture": "TEST-36.coupon_promotion", "assert": {
+          "coupon_applied": true,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 800,
+          "after_cart_discount_minor": 9698
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": true,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 800,
+          "after_cart_discount_minor": 9698,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "On 2026-11-19 tester reported works for the proposed case. Tester-reported pass; no independent cart read or per-step evidence."
+    },
+    {
+      "id": "TEST-41",
+      "record_key": "coupon-invalid-preserves-valid",
+      "title": "Invalid code preserves an already-applied valid coupon",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "continue_from": "TEST-40",
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "automatic_custom_test_promotions": "draft",
+        "applied_coupon_fixture": "TEST-36.coupon_promotion",
+        "items": {"plan": 1, "battery": 1}
+      },
+      "additional_fixtures": {
+        "unissued_code": {
+          "code_source": "private_run_input",
+          "issued": false,
+          "format": "well-formed coupon code"
+        }
+      },
+      "requirements": [
+        "Start with the TEST-36 valid shared coupon already applied and merchandise after discount 9698.",
+        "Keep the original group enabled and dates valid; do not remove its coupon.",
+        "Use a different well-formed code never issued in this sandbox; do not generate or activate it.",
+        "There must be room for an additional code under the configured coupon-count limit.",
+        "A network, configuration or coupon-count-limit error is not an invalid-code pass.",
+        "No order placement or plaintext coupon credentials in shared results."
+      ],
+      "steps": [
+        {"action": "apply_unissued_coupon_expect_rejection", "fixture": "unissued_code", "assert": {
+          "unissued_coupon_rejected": true,
+          "coupon_applied": true,
+          "applied_coupon_count": 1,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 800,
+          "after_cart_discount_minor": 9698
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": true,
+          "applied_coupon_count": 1,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 800,
+          "after_cart_discount_minor": 9698,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "On 2026-11-19 tester reported works for the proposed case. Tester-reported pass; no independent cart read or per-step evidence."
+    },
+    {
+      "id": "TEST-42",
+      "record_key": "coupon-suspend-new-application",
+      "title": "Suspended coupon group blocks new application",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "continue_from": "TEST-41",
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "automatic_custom_test_promotions": "draft",
+        "applied_coupon_fixture": "TEST-36.coupon_promotion",
+        "items": {"plan": 1, "battery": 1}
+      },
+      "requirements": [
+        "Remove the applied coupon before suspending its original TEST-36 group.",
+        "Keep promotion dates valid and product eligibility unchanged; do not delete the code or replace its group.",
+        "Verify the management suspension succeeds before attempting shopper application.",
+        "A network or configuration failure is not a suspension-rejection pass.",
+        "Leave the group suspended for the next case. Do not place an order.",
+        "This case does not establish revocation of an already-applied reservation."
+      ],
+      "steps": [
+        {"action": "remove_coupon", "fixture": "TEST-36.coupon_promotion", "assert": {
+          "coupon_applied": false,
+          "applied_coupon_count": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498
+        }},
+        {"action": "suspend_coupon_group", "fixture": "TEST-36.coupon_promotion", "assert": {
+          "coupon_group_status": "SUSPENDED"
+        }},
+        {"action": "apply_coupon_expect_suspension_rejection", "fixture": "TEST-36.coupon_promotion", "assert": {
+          "suspended_coupon_rejected": true,
+          "coupon_applied": false,
+          "applied_coupon_count": 0,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": false,
+          "applied_coupon_count": 0,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498
+        }}
+      ],
+      "observed": "On 2026-11-19 tester reported works for the proposed case. Tester-reported pass; no independent cart read or per-step evidence."
+    },
+    {
+      "id": "TEST-43",
+      "record_key": "coupon-reactivate-original-code",
+      "title": "Reactivated coupon group accepts its original code",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "continue_from": "TEST-42",
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "automatic_custom_test_promotions": "draft",
+        "coupon_group_status": "SUSPENDED",
+        "applied_coupons": [],
+        "items": {"plan": 1, "battery": 1},
+        "coupon_fixture": "TEST-36.coupon_promotion"
+      },
+      "requirements": [
+        "Reactivate the same original TEST-36 group and reuse its original shared code, held privately.",
+        "Keep promotion dates valid, benefit/eligibility unchanged and original usage limit fixed.",
+        "Do not generate replacement codes or create a new group.",
+        "Reactivation alone must not silently apply the previously rejected code.",
+        "No order placement, usage-reset assertion or completed-redemption assertion."
+      ],
+      "steps": [
+        {"action": "activate_coupon_group", "fixture": "TEST-36.coupon_promotion", "assert": {
+          "coupon_group_status": "ACTIVE"
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": false,
+          "applied_coupon_count": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498
+        }},
+        {"action": "apply_coupon", "fixture": "TEST-36.coupon_promotion", "assert": {
+          "coupon_applied": true,
+          "applied_coupon_count": 1,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 800,
+          "after_cart_discount_minor": 9698
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": true,
+          "applied_coupon_count": 1,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 800,
+          "after_cart_discount_minor": 9698,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "On 2026-11-19 tester reported works for the proposed case. Tester-reported pass; no independent cart read or per-step evidence."
+    },
+    {
+      "id": "TEST-44",
+      "record_key": "coupon-suspend-applied",
+      "title": "Suspending a group revokes its already-applied coupon",
+      "recorded_result": "passed",
+      "recorded_on": "2026-11-19",
+      "setup": {
+        "continue_from": "TEST-43",
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "automatic_custom_test_promotions": "draft",
+        "applied_coupon_fixture": "TEST-36.coupon_promotion",
+        "items": {"plan": 1, "battery": 1}
+      },
+      "requirements": [
+        "Verify the original shared coupon is currently applied with discount 800 immediately before suspension.",
+        "Keep promotion dates valid and benefit/eligibility unchanged.",
+        "Suspend the original TEST-36 group while its coupon remains applied.",
+        "Do not manually remove/reapply the coupon or mutate quantities to force repricing.",
+        "Record stale savings or request failures instead of masking them with a cart reset.",
+        "Leave the group suspended. No order placement or exact usage-counter-restoration assertion."
+      ],
+      "steps": [
+        {"action": "read_cart", "assert": {
+          "coupon_applied": true,
+          "applied_coupon_count": 1,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 800,
+          "after_cart_discount_minor": 9698
+        }},
+        {"action": "suspend_coupon_group", "fixture": "TEST-36.coupon_promotion", "assert": {
+          "coupon_group_status": "SUSPENDED"
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": false,
+          "applied_coupon_count": 0,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498,
+          "cart_message_visible": false
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": false,
+          "applied_coupon_count": 0,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498,
+          "cart_message_visible": false
+        }}
+      ],
+      "observed": "On 2026-11-19 tester reported works for the proposed case. Tester-reported pass; no independent cart read or per-step evidence."
+    },
+    {
+      "id": "TEST-45",
+      "record_key": "coupon-shared-fixed",
+      "title": "Shared coupon authorizes a fixed-amount discount",
+      "recorded_result": "covered_no_repeat",
+      "manual_retest_required": false,
+      "related_cases": ["TEST-11", "TEST-12", "TEST-36", "TEST-38"],
+      "additional_evidence": "Integrated plan-only fixed-$10 shared coupon was verified in isolated live performance runs, including native totals, refresh/retries, quantity changes, removal and suspension.",
+      "setup": {
+        "continue_from": "TEST-44",
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "automatic_custom_test_promotions": "draft",
+        "previous_coupon_group": "TEST-36.suspended",
+        "applied_coupons": [],
+        "items": {"plan": 1, "battery": 1}
+      },
+      "additional_fixtures": {
+        "fixed_coupon_promotion": {
+          "historical_name": "TEST-45 Coupon 10 dollars off",
+          "requires_redemption": true,
+          "discount_kind": "FIXED",
+          "discount_amount_minor": 1000,
+          "eligible_product": "plan",
+          "audience": "Everyone",
+          "minimum_spend_minor": 0,
+          "coupon_type": "SHARED",
+          "maximum_uses": 10,
+          "code_source": "private_run_input"
+        }
+      },
+      "requirements": [
+        "Confirm coupon checkout remains available for the approved sandbox.",
+        "Leave TEST-36 group suspended; use a new run-specific shared code distinct from its code.",
+        "Keep dates valid, Everyone audience and no minimum spend; select only the plan SKU.",
+        "Inspect and reuse an existing run-owned TEST-45 setup after an interrupted attempt; do not create duplicates.",
+        "Do not automatically enable the coupon-controlled benefit or expose plaintext codes in shared results.",
+        "One eligible unit only; no quantity-scaling, stacking or order assertion."
+      ],
+      "steps": [
+        {"action": "verify_coupon_checkout_and_storefront_controls"},
+        {"action": "create_or_verify_coupon_promotion_and_activate_group", "fixture": "fixed_coupon_promotion"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": false,
+          "applied_coupon_count": 0,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498
+        }},
+        {"action": "apply_coupon", "fixture": "fixed_coupon_promotion", "assert": {
+          "coupon_applied": true,
+          "applied_coupon_count": 1,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 1000,
+          "after_cart_discount_minor": 9498
+        }},
+        {"action": "refresh_cart", "assert": {
+          "coupon_applied": true,
+          "applied_coupon_count": 1,
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "battery_cart_discount_minor": 0,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 1000,
+          "after_cart_discount_minor": 9498,
+          "no_duplicate_discount": true
+        }}
+      ],
+      "observed": "On 2026-11-19 tester explicitly stated this scenario was already tested. Coverage review reconciled the earlier pending marker with integrated fixed-$10 coupon live performance evidence and related manual TEST-11/12/36/38 coverage. Do not repeat; retain steps as a regression specification. No new per-step manual UI pass is claimed. Historical full-cart 10998 versus mini-cart 10498 was explained by 500 shipping after Checkout; with 9498 after-coupon merchandise and 500 shipping, expected total is 9998 before tax."
+    },
+    {
+      "id": "TEST-46",
+      "record_key": "fee-hazardous-baseline",
+      "title": "Hazardous-packaging fee on an eligible product",
+      "recorded_result": "partially_confirmed",
+      "distinct_coverage": "First numbered manual positive-custom-fee case; separate fee collector and displayed fee breakdown are not covered by TEST-01 through TEST-45.",
+      "amount_scope": "merchandise_and_custom_fees_excluding_shipping_and_tax",
+      "setup": {
+        "catalog_price_source": "COMMERCE",
+        "earlier_native_test_rules": "disabled",
+        "prior_automatic_test_promotions": "draft",
+        "applied_coupons": [],
+        "existing_custom_fees_minor": 0,
+        "items": {"plan": 1, "battery": 1}
+      },
+      "additional_fixtures": {
+        "hazardous_fee_offer": {
+          "historical_name": "TEST-46 Plan packaging fee",
+          "type": "HAZARDOUS_FEE",
+          "amount_per_sales_uom_minor": 300,
+          "eligible_product": "plan",
+          "status": "ACTIVE",
+          "requires_redemption": false
+        }
+      },
+      "requirements": [
+        "Inspect and reuse an existing run-owned TEST-46 offer instead of creating duplicates.",
+        "Verify clean merchandise baseline 10498 with no coupon, custom discount or fee.",
+        "Keep dates valid and select only the plan; do not create coupon codes or change integrations.",
+        "Verify publication and inspect fee display separately from merchandise subtotal and shipping/tax.",
+        "No order, quantity-scaling, deactivation or order-persistence assertion."
+      ],
+      "steps": [
+        {"action": "read_cart", "assert": {
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "custom_fee_minor": 0,
+          "merchandise_plus_custom_fees_minor": 10498
+        }},
+        {"action": "create_or_verify_hazardous_fee_offer", "fixture": "hazardous_fee_offer"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "custom_fee_code": "hazardous_packaging",
+          "custom_fee_minor": 300,
+          "custom_fee_row_visible": true,
+          "merchandise_plus_custom_fees_minor": 10798
+        }},
+        {"action": "refresh_cart", "assert": {
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "custom_fee_minor": 300,
+          "custom_fee_row_visible": true,
+          "merchandise_plus_custom_fees_minor": 10798,
+          "no_duplicate_fee": true
+        }}
+      ],
+      "observed": "On 2026-11-19 tester reported TEST-46 works and clarified that the 300 fee is included in the total, but no separate fee row or cart message is shown. Fee effect is tester-reported; required labeled fee display is missing, so this is not a full pass. Native fee code, exact full totals and refresh idempotence were not independently verified. Keep expected assertions unchanged and track missing fee display as an open storefront issue, not a cosmetic message-only observation."
+    },
+    {
+      "id": "TEST-47",
+      "record_key": "family-volume-cross-sku",
+      "title": "Different SKUs jointly qualify for family-volume pricing",
+      "recorded_result": "passed",
+      "distinct_coverage": "Two different SKUs jointly reach a family threshold while neither qualifies alone. Unlike TEST-26 through TEST-32, this tests cross-SKU aggregation. Uses unit conversion 1; nontrivial UOM conversion is not certified.",
+      "setup": {
+        "catalog_price_source": "COMMERCE",
+        "unit_pricing_mode": "existing line-discount presentation; do not change",
+        "other_test_promotions": "inactive",
+        "test_46_fee_offer": "DRAFT; verify fee removed",
+        "applied_coupons": [],
+        "items": {"plan": 1, "battery": 1}
+      },
+      "additional_fixtures": {
+        "family_volume_offer": {
+          "historical_name": "TEST-47 Shared family volume",
+          "type": "FAMILY_VOLUME",
+          "family_id": "TEST-47-FAMILY",
+          "tiers": [{"minimum_units": 3, "unit_price": 70}],
+          "skus": [],
+          "status": "ACTIVE"
+        }
+      },
+      "requirements": [
+        "Record original family IDs and units_per_uom for both products. In Settings > Catalog > Edit SKU, assign only these test products to TEST-47-FAMILY with units_per_uom 1; preserve other values.",
+        "Reuse an existing run-owned TEST-47 offer rather than creating a duplicate.",
+        "Verify successful publication and keep price ownership, pricing mode and safeguards unchanged. Report missing catalog entries or errors rather than bypassing them.",
+        "No orders. Monetary assertions exclude shipping/tax. Existing 500 shipping makes the qualifying payable amount 12498 before tax."
+      ],
+      "steps": [
+        {"action": "create_or_verify_family_volume_offer", "fixture": "family_volume_offer"},
+        {"action": "verify_cart_publication"},
+        {"action": "refresh_cart", "assert": {
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498
+        }},
+        {"action": "set_quantity", "product": "battery", "quantity": 2, "assert": {
+          "before_cart_discount_minor": 12997,
+          "cart_discount_minor": 999,
+          "after_cart_discount_minor": 11998
+        }},
+        {"action": "set_quantity", "product": "battery", "quantity": 1, "assert": {
+          "plan_row_minor": 7999,
+          "battery_row_minor": 2499,
+          "before_cart_discount_minor": 10498,
+          "cart_discount_minor": 0,
+          "after_cart_discount_minor": 10498
+        }}
+      ],
+      "follow_up": "Tester confirmed the remaining below-threshold check works, then paused for the night. Do not repeat TEST-47 without a regression reason. Before a different promotion test, verify offer state and perform the listed cleanup; cleanup has not been confirmed. Shipping-TBD display fix and TEST-46 missing fee row/message remain open. No further live changes were made.",
+      "cleanup": [
+        "After recording results, set TEST-47 to Draft and save before restoring both original product family IDs and units_per_uom.",
+        "Leave TEST-46 Draft; its missing fee display remains an open issue."
+      ],
+      "observed": "On 2026-11-19 tester and supplied screenshot confirm one plan with saving 999 and effective price 7000, plus two batteries totaling 4998. Screenshot shows original subtotal 12997, promotion savings 999, tax 0, shipping TBD, estimated total 12998. Tester GraphQL and assistant read-only query confirm merchandise after discount 11998, grand total 12998, custom_fees empty and shipping_addresses empty. Initial unexplained-excess interpretation was corrected by authenticated REST carts/{verifiedQuoteId}/totals: shipping_amount 1000 with segment Shipping & Handling (Flat Rate - Fixed), discount_amount -999, subtotal 12997 and tax_amount 0. Equation 12997 - 999 + 1000 = 12998 verifies the correct grand total. Empty GraphQL addresses do not imply zero native shipping. No pricing-engine or grand-total fix needed; separate storefront shipping display says TBD despite included 1000 shipping. Tester subsequently reported works for reducing batteries from2 to1: family saving removed and merchandise restored to10498. Final below-threshold result is tester-reported, not independently captured through the API. Shared-family threshold/fallback scenario passed; nontrivial UOM conversion not certified. Guest REST route returned404; verified internal quote totals route succeeded. No diagnostic cart mutation, promotion change, deployment or order."
+    },
+    {
+      "id": "TEST-48",
+      "record_key": "fee-pallet-boundary",
+      "title": "Pallet fee rounds up at a started-pallet boundary",
+      "recorded_result": "passed_with_limitations",
+      "setup": {"catalog_price_source": "COMMERCE", "items": {"plan": 0, "battery": 2}, "applied_coupons": []},
+      "additional_fixtures": {
+        "pallet_fee_offer": {
+          "historical_name": "TEST-48 Battery pallet fee",
+          "type": "PALLET_FEE",
+          "eligible_product": "battery",
+          "amount_per_started_pallet_minor": 400,
+          "pallet_units": 2
+        }
+      },
+      "requirements": [
+        "Set TEST-46 and TEST-47 to Draft; other test promotions inactive.",
+        "Verify battery price 2499 and units_per_uom 1; no default fees or discounts.",
+        "Amounts exclude shipping/tax. Shipping can change with quantity; do not assume the last inspected 500 shipping persists.",
+        "No orders. Missing fee row is a separate display issue."
+      ],
+      "steps": [
+        {"action": "create_or_verify_pallet_fee_offer", "fixture": "pallet_fee_offer"},
+        {"action": "refresh_cart", "assert": {"before_cart_discount_minor": 4998, "cart_discount_minor": 0, "custom_fee_code": "pallet_handling", "custom_fee_minor": 400, "merchandise_plus_custom_fees_minor": 5398}},
+        {"action": "set_quantity", "product": "battery", "quantity": 3, "assert": {"before_cart_discount_minor": 7497, "cart_discount_minor": 0, "custom_fee_code": "pallet_handling", "custom_fee_minor": 800, "merchandise_plus_custom_fees_minor": 8297}},
+        {"action": "refresh_cart", "assert": {"custom_fee_minor": 800, "merchandise_plus_custom_fees_minor": 8297, "no_duplicate_fee": true}}
+      ],
+      "cleanup": ["Set TEST-48 to Draft after recording the outcome."],
+      "observed": "On 2026-11-20 tester reported works but no cart messaging, then clarified the fee is included in the total but no separate fee row or message is shown. Pallet boundary/fee behavior is tester-confirmed, not independently captured native/browser evidence. Missing labeled fee breakdown remains an open storefront issue shared with TEST-46. Passed with limitations, not an unqualified end-to-end pass. Cleanup not confirmed."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "include": ["src/**/*.tsx", "src/**/*.ts", "../src/**/*.ts"],
+  "exclude": ["../src/commerce-backend-ui-2/web-src", "../src/**/.generated"]
+}

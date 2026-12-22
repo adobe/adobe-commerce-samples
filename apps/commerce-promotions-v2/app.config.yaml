@@ -1,0 +1,166 @@
+application:
+  hooks:
+    pre-app-build: npm run build
+    post-app-deploy: node --env-file-if-exists=.env scripts/run-tool.mjs setup-database
+  actions: actions
+  runtimeManifest:
+    database:
+      auto-provision: true
+      region: amer
+    packages:
+      promotions:
+        license: Apache-2.0
+        inputs:
+          AIO_DB_REGION: amer
+          AIO_COMMERCE_AUTH_IMS_CLIENT_ID: $AIO_COMMERCE_AUTH_IMS_CLIENT_ID
+          AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS: $AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS
+          AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID: $AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID
+          AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL: $AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL
+          AIO_COMMERCE_AUTH_IMS_ORG_ID: $AIO_COMMERCE_AUTH_IMS_ORG_ID
+          AIO_COMMERCE_AUTH_IMS_SCOPES: $AIO_COMMERCE_AUTH_IMS_SCOPES
+          COMMERCE_STORE_ID: $COMMERCE_STORE_ID
+          PREVIEW_PUBLIC_KEY: $PREVIEW_PUBLIC_KEY
+          PREVIEW_ISSUER: $PREVIEW_ISSUER
+          PREVIEW_AUDIENCE: $PREVIEW_AUDIENCE
+          COUPON_ACCEPTANCE_SCOPE: $COUPON_ACCEPTANCE_SCOPE
+          COUPON_CHECKOUT_MODE: $COUPON_CHECKOUT_MODE
+          COUPON_MAX_CART_COUPONS: $COUPON_MAX_CART_COUPONS
+          PRODUCT_LOOKUP_TTL_SECONDS: $PRODUCT_LOOKUP_TTL_SECONDS
+        actions:
+          calculate-totals:
+            function: dist/actions/calculate-totals.cjs
+            web: 'yes'
+            runtime: nodejs:24
+            inputs:
+              COUPON_SECRET_KEY: $COUPON_SECRET_KEY
+              COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
+            limits: { timeout: 5000, memorySize: 512 }
+            annotations: { raw-http: true, require-adobe-auth: true, final: true }
+          config-sync:
+            function: dist/actions/config-sync.cjs
+            web: 'yes'
+            runtime: nodejs:24
+            inputs:
+              PUBLISH_PUBLIC_KEY: $PUBLISH_PUBLIC_KEY
+              AIO_DB_REGION: amer
+              AIO_COMMERCE_AUTH_IMS_CLIENT_ID: $AIO_COMMERCE_AUTH_IMS_CLIENT_ID
+              AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS: $AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS
+              AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID: $AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID
+              AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL: $AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL
+              AIO_COMMERCE_AUTH_IMS_ORG_ID: $AIO_COMMERCE_AUTH_IMS_ORG_ID
+              AIO_COMMERCE_AUTH_IMS_SCOPES: $AIO_COMMERCE_AUTH_IMS_SCOPES
+            limits: { timeout: 60000, memorySize: 256 }
+            annotations: { raw-http: true, require-adobe-auth: true, final: true }
+          promotions-admin:
+            function: dist/actions/promotions-admin.cjs
+            web: 'yes'
+            runtime: nodejs:24
+            inputs:
+              COUPON_SECRET_KEY: $COUPON_SECRET_KEY
+              COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
+              AIO_DB_REGION: amer
+              AIO_COMMERCE_AUTH_IMS_CLIENT_ID: $AIO_COMMERCE_AUTH_IMS_CLIENT_ID
+              AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS: $AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS
+              AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID: $AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID
+              AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL: $AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL
+              AIO_COMMERCE_AUTH_IMS_ORG_ID: $AIO_COMMERCE_AUTH_IMS_ORG_ID
+              AIO_COMMERCE_AUTH_IMS_SCOPES: $AIO_COMMERCE_AUTH_IMS_SCOPES
+              COMMERCE_REST_TEST_MODE: $COMMERCE_REST_TEST_MODE
+              COMMERCE_REST_TEST_BASE_URL: $COMMERCE_REST_TEST_BASE_URL
+              MANAGEMENT_IMS_CLIENT_ID: $MANAGEMENT_IMS_CLIENT_ID
+              MANAGEMENT_UI_ORIGIN: $MANAGEMENT_UI_ORIGIN
+              ROLLOUT_GITHUB_TOKEN: $ROLLOUT_GITHUB_TOKEN
+              ROLLOUT_GITHUB_REPOSITORY: $ROLLOUT_GITHUB_REPOSITORY
+            limits: { timeout: 60000, memorySize: 256 }
+            annotations: { raw-http: true, require-adobe-auth: true, final: true }
+          storefront-promotions:
+            function: dist/actions/storefront-promotions.cjs
+            web: 'yes'
+            runtime: nodejs:24
+            inputs:
+              AIO_DB_REGION: amer
+              AIO_COMMERCE_AUTH_IMS_CLIENT_ID: $AIO_COMMERCE_AUTH_IMS_CLIENT_ID
+              AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS: $AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS
+              AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID: $AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID
+              AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL: $AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL
+              AIO_COMMERCE_AUTH_IMS_ORG_ID: $AIO_COMMERCE_AUTH_IMS_ORG_ID
+              AIO_COMMERCE_AUTH_IMS_SCOPES: $AIO_COMMERCE_AUTH_IMS_SCOPES
+            limits: { timeout: 10000, memorySize: 256 }
+          shopper-coupons:
+            function: dist/actions/shopper-coupons.cjs
+            web: 'yes'
+            runtime: nodejs:24
+            inputs:
+              COUPON_SECRET_KEY: $COUPON_SECRET_KEY
+              COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
+              STOREFRONT_REPOSITORY: $STOREFRONT_REPOSITORY
+            limits: { timeout: 15000, memorySize: 512 }
+            annotations: { raw-http: true, require-adobe-auth: false, final: true }
+          coupon-cart-identity:
+            function: dist/actions/coupon-cart-identity.cjs
+            web: 'yes'
+            runtime: nodejs:24
+            inputs:
+              COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
+            limits: { timeout: 15000, memorySize: 512 }
+            annotations: { raw-http: true, require-adobe-auth: true, final: true }
+          coupon-acceptance-totals:
+            function: dist/actions/coupon-acceptance-totals.cjs
+            web: 'yes'
+            runtime: nodejs:24
+            inputs:
+              COUPON_SECRET_KEY: $COUPON_SECRET_KEY
+              COUPON_REDEMPTION_ENABLED: 'false'
+            limits: { timeout: 5000, memorySize: 512 }
+            annotations: { raw-http: true, require-adobe-auth: true, final: true }
+          coupon-order-guard:
+            function: dist/actions/coupon-order-guard.cjs
+            web: 'yes'
+            runtime: nodejs:24
+            inputs:
+              COUPON_SECRET_KEY: $COUPON_SECRET_KEY
+              COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
+            limits: { timeout: 2000, memorySize: 512 }
+            annotations: { raw-http: true, require-adobe-auth: true, final: true }
+          coupon-order-confirm:
+            function: dist/actions/coupon-order-confirm.cjs
+            web: 'yes'
+            runtime: nodejs:24
+            inputs:
+              COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
+            limits: { timeout: 2000, memorySize: 512 }
+            annotations: { raw-http: true, require-adobe-auth: true, final: true }
+          coupon-order-cancel:
+            function: dist/actions/coupon-order-cancel.cjs
+            web: 'yes'
+            runtime: nodejs:24
+            inputs:
+              COUPON_SECRET_KEY: $COUPON_SECRET_KEY
+            limits: { timeout: 15000, memorySize: 512 }
+            annotations: { raw-http: true, require-adobe-auth: true, final: true }
+          coupon-reconcile:
+            function: dist/actions/coupon-reconcile.cjs
+            web: 'no'
+            runtime: nodejs:24
+            limits: { timeout: 60000, memorySize: 512 }
+          coupon-latency-probe:
+            function: dist/actions/coupon-latency-probe.cjs
+            web: 'no'
+            runtime: nodejs:24
+            limits: { timeout: 60000, memorySize: 512 }
+        triggers:
+          coupon-reconcile-minute:
+            feed: /whisk.system/alarms/interval
+            inputs:
+              minutes: 1
+        rules:
+          coupon-reconcile-minute-rule:
+            trigger: coupon-reconcile-minute
+            action: coupon-reconcile
+extensions:
+  commerce/extensibility/1:
+    $include: src/commerce-extensibility-1/ext.config.yaml
+  commerce/configuration/1:
+    $include: src/commerce-configuration-1/ext.config.yaml
+  commerce/backend-ui/2:
+    $include: src/commerce-backend-ui-2/ext.config.yaml

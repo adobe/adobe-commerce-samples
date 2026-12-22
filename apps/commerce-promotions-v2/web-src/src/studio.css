@@ -1,0 +1,180 @@
+/*
+ * Page layout, typography and spacing come from Spectrum 2 components and the style() macro
+ * (see components/Layout.tsx and components/ui.tsx). This file only covers dialog internals and
+ * a few utilities that Spectrum does not provide. Use the Spectrum spacing scale: 4, 8, 16, 24, 32.
+ */
+:root { font-synthesis: none; color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.pm-app, .pm-dialog {
+  --pm-border: light-dark(#e1e1e1, #3e3e3e);
+  --pm-muted: light-dark(#6d6d6d, #a8a8a8);
+}
+.pm-app { min-height: 100vh; background: var(--s2-container-bg); }
+.pm-workspace-tabs { width: 100%; }
+.pm-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Toolbar field widths. */
+.pm-field { min-width: 0; }
+.pm-search { flex: 1 1 280px; max-width: 400px; }
+.pm-filter { flex: 0 1 220px; min-width: 160px; }
+
+/* Dialogs: scrollable body, pinned footer with actions at the end. */
+.pm-editor { display: flex; flex-direction: column; max-height: calc(90vh - 120px); }
+.pm-form-scroll { overflow: auto; padding: 24px; }
+.pm-dialog-footer { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--pm-border); flex-shrink: 0; }
+.pm-dialog-footer > span { margin-right: auto; max-width: 320px; color: var(--pm-muted); font-size: 12px; }
+.pm-dialog legend { padding: 0; margin-bottom: 8px; font-size: 18px; font-weight: 700; }
+.pm-dialog fieldset:disabled { opacity: .6; }
+.pm-form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pm-dialog .pm-card { border: 1px solid var(--pm-border); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pm-dialog .pm-card > h2, .pm-dialog .pm-card > h3 { margin: 0; font-size: 16px; }
+.pm-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Step navigation shared by every create/edit flow. */
+.pm-flow-progress { padding: 0 24px; border-bottom: 1px solid var(--pm-border); }
+.pm-flow-progress ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+.pm-flow-progress li { border-bottom: 2px solid transparent; padding-block: 8px; }
+.pm-flow-progress li[aria-current="step"] { border-color: light-dark(#3b63fb, #6b8cff); }
+.pm-flow-panel { min-height: 320px; }
+.pm-flow-split { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr); gap: 24px; align-items: start; }
+.pm-preview-pane { position: sticky; top: 0; }
+
+/* Slide-over detail drawer. */
+@keyframes pmSlideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.pm-drawer-backdrop {
+  position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.35);
+  display: flex; justify-content: flex-end;
+}
+.pm-drawer {
+  width: min(560px, 100vw); height: 100%; background: var(--s2-container-bg, light-dark(#ffffff, #1e1e1e));
+  border-left: 1px solid var(--pm-border); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.14);
+  display: flex; flex-direction: column; animation: pmSlideInRight 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pm-drawer-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 24px; border-bottom: 1px solid var(--pm-border); flex-shrink: 0;
+}
+.pm-drawer-body { flex: 1; }
+
+/* Promotion type chooser cards. */
+.pm-template-body { padding: 24px; overflow-y: auto; max-height: calc(90vh - 120px); display: flex; flex-direction: column; gap: 16px; }
+.pm-template-body h3 { font-size: 16px; margin: 8px 0 0; }
+.pm-template-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pm-template { display: flex !important; flex-direction: column; gap: 8px; padding: 16px !important; align-items: flex-start !important;
+  background: transparent !important; border: 1px solid var(--pm-border) !important; border-radius: 8px !important; }
+.pm-template:hover { border-color: light-dark(#3b63fb, #6b8cff) !important; }
+.pm-template strong { font-size: 16px; }
+.pm-template span { font-size: 14px; line-height: 1.5; white-space: normal; color: var(--pm-muted); }
+.pm-template small { font-size: 12px; }
+
+/* Live Commerce search picker. */
+.pm-picker { border: 1px solid var(--pm-border); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.pm-picker-options { max-height: 200px; overflow-y: auto; display: grid; gap: 8px; }
+.pm-picker-options > button { text-align: left; justify-content: flex-start; height: auto; min-height: 40px; white-space: normal; }
+.pm-picker-options small { display: block; margin-top: 4px; font-size: 12px; }
+.pm-picker-selected { display: flex; flex-wrap: wrap; gap: 8px; }
+.pm-picker-chip { max-width: 100%; height: auto; white-space: normal; }
+.pm-picker-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+
+/* Repeating tier rows. */
+.pm-tiers { display: flex; flex-direction: column; gap: 8px; }
+.pm-tier { display: flex; align-items: flex-end; gap: 16px; }
+.pm-tier > .pm-field { flex: 1; min-width: 0; }
+
+/* Simple data tables that are not interactive collections (catalog search results, developer tools). */
+.pm-table-wrap { overflow-x: auto; border: 1px solid var(--pm-border); border-radius: 8px; }
+.pm-table { border-collapse: collapse; width: 100%; text-align: left; }
+.pm-table th { border-bottom: 1px solid var(--pm-border); font-size: 12px; font-weight: 700; padding: 8px 16px; }
+.pm-table td { border-bottom: 1px solid var(--pm-border); padding: 8px 16px; vertical-align: middle; }
+.pm-table tr:last-child td { border-bottom: 0; }
+
+pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+@media (max-width: 900px) {
+  .pm-flow-split { grid-template-columns: 1fr; }
+  .pm-preview-pane { position: static; }
+}
+@media (max-width: 720px) {
+  .pm-flow-progress ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pm-template-grid, .pm-form-grid { grid-template-columns: 1fr; }
+  .pm-search, .pm-filter { flex-basis: 100%; max-width: none; }
+  .pm-dialog-footer { padding: 16px; }
+  .pm-dialog-footer > span { max-width: none; flex-basis: 100%; }
+  .pm-form-scroll, .pm-template-body { padding: 16px; }
+}
+.pm-scope { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pm-scope-legend { font-weight: 700; padding: 0 0 4px; }
+
+/* Storefront experience preview (Product card, Mini-cart, Full cart). */
+.pm-sf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; align-items: stretch; }
+.pm-sf-surface {
+  display: flex; flex-direction: column;
+  background: light-dark(#ffffff, #1e1e1e);
+  border: 1px solid var(--pm-border);
+  border-radius: 12px;
+  box-shadow: light-dark(0 4px 16px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(0, 0, 0, 0.3));
+  overflow: hidden;
+  min-width: 0;
+}
+.pm-sf-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 12px 16px;
+  background: light-dark(#f7f8fa, #262626);
+  border-bottom: 1px solid var(--pm-border);
+}
+.pm-sf-header h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--pm-muted); }
+.pm-sf-pill {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: light-dark(#e8eaed, #383838); color: light-dark(#3c4043, #e0e0e0);
+}
+.pm-sf-body { display: flex; flex-direction: column; gap: 14px; padding: 16px; flex: 1; }
+.pm-sf-product {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: start;
+  padding-bottom: 12px; border-bottom: 1px solid var(--pm-border);
+}
+.pm-sf-product:last-child { padding-bottom: 0; border-bottom: 0; }
+.pm-sf-thumb {
+  width: 56px; height: 56px; border-radius: 8px;
+  background: light-dark(linear-gradient(135deg, #f0f4f8, #e2e8f0), linear-gradient(135deg, #2d3138, #23262b));
+  border: 1px solid var(--pm-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--pm-muted); letter-spacing: 0.03em;
+}
+.pm-sf-title { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.pm-sf-sku { font-size: 12px; color: var(--pm-muted); margin-top: 2px; }
+.pm-sf-price { font-size: 15px; font-weight: 700; margin-top: 6px; }
+.pm-sf-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.pm-sf-badge {
+  display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; line-height: 1.3;
+  padding: 3px 8px; border-radius: 6px;
+  background: light-dark(#e6f6ef, #13392c); color: light-dark(#0b6b4d, #6ee7b7);
+  border: 1px solid light-dark(#b8e6d3, #1e5a45);
+}
+.pm-sf-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; }
+.pm-sf-row-divider { padding-bottom: 10px; border-bottom: 1px solid var(--pm-border); }
+.pm-sf-strike { color: var(--pm-muted); text-decoration: line-through; margin-right: 6px; font-weight: 400; }
+.pm-sf-savings { color: light-dark(#0b6b4d, #6ee7b7); font-weight: 600; }
+.pm-sf-savings-pill {
+  display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+  background: light-dark(#e6f6ef, #13392c); color: light-dark(#0b6b4d, #6ee7b7);
+}
+.pm-sf-callout {
+  padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.4; font-weight: 500;
+  background: light-dark(#eef4ff, #1c2842); color: light-dark(#1d4ed8, #93c5fd);
+  border-left: 3px solid light-dark(#3b63fb, #6b8cff);
+}
+.pm-sf-reward-banner {
+  padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.4; font-weight: 600;
+  background: light-dark(#e6f6ef, #13392c); color: light-dark(#0b6b4d, #6ee7b7);
+  border-left: 3px solid light-dark(#0d8a62, #34d399);
+}
+.pm-sf-summary {
+  margin-top: auto; padding-top: 12px; border-top: 1px solid var(--pm-border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.pm-sf-total { font-size: 15px; font-weight: 700; padding-top: 6px; border-top: 1px dashed var(--pm-border); }
+.pm-sf-cta {
+  margin-top: 4px; padding: 9px 12px; border-radius: 8px; text-align: center; font-size: 13px; font-weight: 600;
+  background: light-dark(#1f2937, #f3f4f6); color: light-dark(#ffffff, #111827);
+}
