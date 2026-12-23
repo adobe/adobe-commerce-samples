@@ -20,7 +20,7 @@
     "@babel/plugin-transform-react-jsx": "^7.8.3",
     "@babel/preset-env": "^7.8.7",
     "@eslint/js": "^8.57.1",
-    "dotenv": "^16.6.1",
+    "dotenv": "^18.0.0",
     "eslint": "^8",
     "eslint-plugin-jest": "^27.2.3",
     "eslint-plugin-react": "^7.37.5",
