@@ -11,7 +11,7 @@
     "node-fetch": "^2.6.0",
     "react": "^16.13.1",
     "react-dom": "^16.13.1",
-    "react-error-boundary": "^1.2.5",
+    "react-error-boundary": "^6.0.0",
     "regenerator-runtime": "^0.14.0"
   },
   "devDependencies": {
