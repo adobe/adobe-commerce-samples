@@ -10,7 +10,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.5.5",
     "@tsconfig/bases": "^1.0.28",
-    "jest": "^29",
+    "jest": "^30.0.0",
     "ts-loader": "^9.6.2",
     "typescript": "^6.0.3",
     "ultracite": "^7.9.4"
