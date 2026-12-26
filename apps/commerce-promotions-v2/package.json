@@ -55,7 +55,7 @@
     "playwright": "^1.65.0",
     "typescript": "~6.0.3",
     "unplugin-parcel-macros": "^0.2.0",
-    "vite": "^7.0.0"
+    "vite": "^8.0.0"
   },
   "imports": {
     "#app.commerce.config": "./src/commerce-extensibility-1/.generated/app.commerce.config.js",
