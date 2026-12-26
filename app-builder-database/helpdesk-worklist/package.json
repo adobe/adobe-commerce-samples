@@ -8,7 +8,7 @@
     "@adobe/exc-app": "^1.3.0",
     "@adobe/react-spectrum": "^3.4.0",
     "core-js": "^3.6.4",
-    "node-fetch": "^2.6.0",
+    "node-fetch": "^3.0.0",
     "react": "^16.13.1",
     "react-dom": "^16.13.1",
     "react-error-boundary": "^1.2.5",
