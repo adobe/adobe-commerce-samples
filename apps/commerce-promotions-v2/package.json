@@ -38,7 +38,7 @@
     "@internationalized/date": "^3.12.4",
     "@react-spectrum/s2": "^1.8.2",
     "bson": "^6.10.3",
-    "graphql": "16.14.2",
+    "graphql": "17.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^4.0.0"
