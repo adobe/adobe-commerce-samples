@@ -33,7 +33,7 @@
     "react-error-boundary": "^6.0.0",
     "react-router-dom": "^7.0.0",
     "regenerator-runtime": "^0.14.1",
-    "uuid": "^11.0.0"
+    "uuid": "^14.0.0"
   },
   "devDependencies": {
     "@adobe/eslint-config-aio-lib-config": "^4.0.0",
