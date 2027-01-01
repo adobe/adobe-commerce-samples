@@ -37,7 +37,7 @@
     "@adobe/uix-guest": "^1.0.0",
     "@internationalized/date": "^3.12.4",
     "@react-spectrum/s2": "^1.8.2",
-    "bson": "^6.10.3",
+    "bson": "^8.0.0",
     "graphql": "16.14.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
