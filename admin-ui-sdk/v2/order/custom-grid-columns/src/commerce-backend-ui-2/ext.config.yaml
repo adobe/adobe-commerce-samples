@@ -18,7 +18,7 @@ runtimeManifest:
         get-order-grid-columns:
           function: actions/get-order-grid-columns/index.js
           web: 'yes'
-          runtime: 'nodejs:24'
+          runtime: 'nodejs:26'
           inputs:
             LOG_LEVEL: debug
           annotations:

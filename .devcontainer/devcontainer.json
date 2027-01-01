@@ -5,7 +5,7 @@
 	"features": {
 		"ghcr.io/devcontainers/features/node:2": {
 			"nodeGypDependencies": true,
-			"version": "18",
+			"version": "26",
 			"nvmVersion": "latest"
 		}
 	},

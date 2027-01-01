@@ -1,7 +1,7 @@
 order-grid-data:
   function: ./order-grid-data/index.js
   web: 'yes'
-  runtime: nodejs:24
+  runtime: nodejs:26
   inputs:
     LOG_LEVEL: $LOG_LEVEL
   annotations:
@@ -12,7 +12,7 @@ order-grid-data:
 approval-requests-list:
   function: ./approval-requests-list/index.js
   web: 'yes'
-  runtime: nodejs:24
+  runtime: nodejs:26
   inputs:
     LOG_LEVEL: $LOG_LEVEL
   annotations:
@@ -23,7 +23,7 @@ approval-requests-list:
 approval-request-detail:
   function: ./approval-request-detail/index.js
   web: 'yes'
-  runtime: nodejs:24
+  runtime: nodejs:26
   inputs:
     LOG_LEVEL: $LOG_LEVEL
   annotations:
@@ -34,7 +34,7 @@ approval-request-detail:
 approve:
   function: ./approve/index.js
   web: 'yes'
-  runtime: nodejs:24
+  runtime: nodejs:26
   inputs:
     LOG_LEVEL: $LOG_LEVEL
     AIO_COMMERCE_AUTH_IMS_CLIENT_ID: $AIO_COMMERCE_AUTH_IMS_CLIENT_ID
@@ -51,7 +51,7 @@ approve:
 reject:
   function: ./reject/index.js
   web: 'yes'
-  runtime: nodejs:24
+  runtime: nodejs:26
   inputs:
     LOG_LEVEL: $LOG_LEVEL
     AIO_COMMERCE_AUTH_IMS_CLIENT_ID: $AIO_COMMERCE_AUTH_IMS_CLIENT_ID
@@ -68,7 +68,7 @@ reject:
 execution-log-api:
   function: ./execution-log-api/index.js
   web: 'yes'
-  runtime: nodejs:24
+  runtime: nodejs:26
   inputs:
     LOG_LEVEL: $LOG_LEVEL
   annotations:
