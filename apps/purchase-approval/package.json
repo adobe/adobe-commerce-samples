@@ -27,7 +27,7 @@
     "@types/react-dom": "^19",
     "jest": "^30.0.0",
     "ts-loader": "^9.6.2",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.0",
     "ultracite": "^7.9.3"
   },
   "scripts": {
