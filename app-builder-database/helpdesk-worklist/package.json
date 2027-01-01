@@ -9,8 +9,8 @@
     "@adobe/react-spectrum": "^3.4.0",
     "core-js": "^3.6.4",
     "node-fetch": "^3.0.0",
-    "react": "^16.13.1",
-    "react-dom": "^16.13.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "react-error-boundary": "^1.2.5",
     "regenerator-runtime": "^0.14.0"
   },
