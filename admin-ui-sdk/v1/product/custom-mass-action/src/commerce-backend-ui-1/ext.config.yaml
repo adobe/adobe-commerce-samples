@@ -11,7 +11,7 @@ runtimeManifest:
         registration:
           function: actions/registration/index.js
           web: 'yes'
-          runtime: 'nodejs:18'
+          runtime: 'nodejs:26'
           inputs:
             LOG_LEVEL: debug
           annotations:
@@ -23,7 +23,7 @@ runtimeManifest:
         massAction:
           function: actions/massAction/index.js
           web: 'yes'
-          runtime: 'nodejs:18'
+          runtime: 'nodejs:26'
           inputs:
             LOG_LEVEL: debug
           annotations:

@@ -1,7 +1,7 @@
 checkout-approval-check:
   function: ./checkout-approval-check/index.js
   web: 'yes'
-  runtime: nodejs:24
+  runtime: nodejs:26
   inputs:
     LOG_LEVEL: $LOG_LEVEL
     AIO_COMMERCE_AUTH_IMS_CLIENT_ID: $AIO_COMMERCE_AUTH_IMS_CLIENT_ID
@@ -18,7 +18,7 @@ checkout-approval-check:
 order-event-handler:
   function: ./order-event-handler/index.js
   web: 'no'
-  runtime: nodejs:24
+  runtime: nodejs:26
   inputs:
     LOG_LEVEL: $LOG_LEVEL
   annotations:

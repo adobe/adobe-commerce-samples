@@ -16,7 +16,7 @@ application:
           create-ticket:
             function: actions/create-ticket/index.js
             web: 'yes'
-            runtime: nodejs:22
+            runtime: nodejs:26
             inputs:
               LOG_LEVEL: info
             annotations:
@@ -26,7 +26,7 @@ application:
           list-open:
             function: actions/list-open/index.js
             web: 'yes'
-            runtime: nodejs:22
+            runtime: nodejs:26
             inputs:
               LOG_LEVEL: info
             annotations:
@@ -36,7 +36,7 @@ application:
           claim-ticket:
             function: actions/claim-ticket/index.js
             web: 'yes'
-            runtime: nodejs:22
+            runtime: nodejs:26
             inputs:
               LOG_LEVEL: info
             annotations:

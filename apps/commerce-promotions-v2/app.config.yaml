@@ -30,7 +30,7 @@ application:
           calculate-totals:
             function: dist/actions/calculate-totals.cjs
             web: 'yes'
-            runtime: nodejs:24
+            runtime: nodejs:26
             inputs:
               COUPON_SECRET_KEY: $COUPON_SECRET_KEY
               COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
@@ -39,7 +39,7 @@ application:
           config-sync:
             function: dist/actions/config-sync.cjs
             web: 'yes'
-            runtime: nodejs:24
+            runtime: nodejs:26
             inputs:
               PUBLISH_PUBLIC_KEY: $PUBLISH_PUBLIC_KEY
               AIO_DB_REGION: amer
@@ -54,7 +54,7 @@ application:
           promotions-admin:
             function: dist/actions/promotions-admin.cjs
             web: 'yes'
-            runtime: nodejs:24
+            runtime: nodejs:26
             inputs:
               COUPON_SECRET_KEY: $COUPON_SECRET_KEY
               COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
@@ -76,7 +76,7 @@ application:
           storefront-promotions:
             function: dist/actions/storefront-promotions.cjs
             web: 'yes'
-            runtime: nodejs:24
+            runtime: nodejs:26
             inputs:
               AIO_DB_REGION: amer
               AIO_COMMERCE_AUTH_IMS_CLIENT_ID: $AIO_COMMERCE_AUTH_IMS_CLIENT_ID
@@ -89,7 +89,7 @@ application:
           shopper-coupons:
             function: dist/actions/shopper-coupons.cjs
             web: 'yes'
-            runtime: nodejs:24
+            runtime: nodejs:26
             inputs:
               COUPON_SECRET_KEY: $COUPON_SECRET_KEY
               COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
@@ -99,7 +99,7 @@ application:
           coupon-cart-identity:
             function: dist/actions/coupon-cart-identity.cjs
             web: 'yes'
-            runtime: nodejs:24
+            runtime: nodejs:26
             inputs:
               COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
             limits: { timeout: 15000, memorySize: 512 }
@@ -107,7 +107,7 @@ application:
           coupon-acceptance-totals:
             function: dist/actions/coupon-acceptance-totals.cjs
             web: 'yes'
-            runtime: nodejs:24
+            runtime: nodejs:26
             inputs:
               COUPON_SECRET_KEY: $COUPON_SECRET_KEY
               COUPON_REDEMPTION_ENABLED: 'false'
@@ -116,7 +116,7 @@ application:
           coupon-order-guard:
             function: dist/actions/coupon-order-guard.cjs
             web: 'yes'
-            runtime: nodejs:24
+            runtime: nodejs:26
             inputs:
               COUPON_SECRET_KEY: $COUPON_SECRET_KEY
               COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
@@ -125,7 +125,7 @@ application:
           coupon-order-confirm:
             function: dist/actions/coupon-order-confirm.cjs
             web: 'yes'
-            runtime: nodejs:24
+            runtime: nodejs:26
             inputs:
               COUPON_REDEMPTION_ENABLED: $COUPON_REDEMPTION_ENABLED
             limits: { timeout: 2000, memorySize: 512 }
@@ -133,7 +133,7 @@ application:
           coupon-order-cancel:
             function: dist/actions/coupon-order-cancel.cjs
             web: 'yes'
-            runtime: nodejs:24
+            runtime: nodejs:26
             inputs:
               COUPON_SECRET_KEY: $COUPON_SECRET_KEY
             limits: { timeout: 15000, memorySize: 512 }
@@ -141,12 +141,12 @@ application:
           coupon-reconcile:
             function: dist/actions/coupon-reconcile.cjs
             web: 'no'
-            runtime: nodejs:24
+            runtime: nodejs:26
             limits: { timeout: 60000, memorySize: 512 }
           coupon-latency-probe:
             function: dist/actions/coupon-latency-probe.cjs
             web: 'no'
-            runtime: nodejs:24
+            runtime: nodejs:26
             limits: { timeout: 60000, memorySize: 512 }
         triggers:
           coupon-reconcile-minute:

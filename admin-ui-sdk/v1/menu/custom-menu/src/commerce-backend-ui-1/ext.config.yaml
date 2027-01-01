@@ -12,7 +12,7 @@ runtimeManifest:
         registration:
           function: actions/registration/index.js
           web: 'yes'
-          runtime: 'nodejs:20'
+          runtime: 'nodejs:26'
           inputs:
             LOG_LEVEL: debug
           annotations:
@@ -24,7 +24,7 @@ runtimeManifest:
         commerce-rest-get:
           function: actions/commerce/index.js
           web: 'yes'
-          runtime: 'nodejs:20'
+          runtime: 'nodejs:26'
           inputs:
             LOG_LEVEL: debug
             COMMERCE_BASE_URL: $COMMERCE_BASE_URL

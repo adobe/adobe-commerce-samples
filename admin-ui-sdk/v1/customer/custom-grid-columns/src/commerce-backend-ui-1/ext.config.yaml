@@ -12,7 +12,7 @@ runtimeManifest:
         registration:
           function: actions/registration/index.js
           web: 'yes'
-          runtime: 'nodejs:18'
+          runtime: 'nodejs:26'
           inputs:
             LOG_LEVEL: debug
           annotations:
@@ -24,7 +24,7 @@ runtimeManifest:
         get-customer-grid-columns:
           function: actions/data/customerGridColumns.js
           web: 'yes'
-          runtime: 'nodejs:18'
+          runtime: 'nodejs:26'
           inputs:
             LOG_LEVEL: debug
           annotations:
