@@ -7,7 +7,7 @@
     "packageExports": true
   },
   "engines": {
-    "node": ">=22.18 <25"
+    "node": "<27"
   },
   "scripts": {
     "generate": "node scripts/ensure-snapshot.mjs && node scripts/prepare-ui.mjs && aio-commerce-lib-app generate all",
