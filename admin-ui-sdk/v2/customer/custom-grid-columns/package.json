@@ -13,7 +13,7 @@
     "@types/node": "^24.13.4",
     "ts-loader": "^9.6.2",
     "typescript": "^6.0.3",
-    "ultracite": "^7.9.4"
+    "ultracite": "^8.0.0"
   },
   "scripts": {
     "postinstall": "npx aio-commerce-lib-app hooks postinstall",
