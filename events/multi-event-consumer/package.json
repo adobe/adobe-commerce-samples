@@ -25,6 +25,6 @@
     "@tsconfig/bases": "^1.0.28",
     "@types/node": "^24.13.4",
     "ts-loader": "^9.6.2",
-    "ultracite": "^7.9.4"
+    "ultracite": "^8.0.0"
   }
 }
